@@ -43,7 +43,7 @@ export default async function HomePage() {
       <main className="kb-list-page" id="top">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
         <HomeFeed posts={posts} categories={categories} profile={profile} />
-        <footer className="kb-footer"><div><p>© 2026 wavy studio</p><small>이 제작물은 아모레퍼시픽의 아리따글꼴을 사용하여 디자인 되었습니다.</small></div></footer>
+        <footer className="kb-footer"><div><p>© 2026 wavy studio</p><small>이 제작물은 네이버 나눔스퀘어 네오 글꼴을 사용하여 디자인되었습니다.</small></div></footer>
       </main>
     </>
   );

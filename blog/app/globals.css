@@ -1,47 +1,12 @@
 @import url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.1/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css");
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
-
-@font-face {
-  font-family: "Arita Buri";
-  src: url("/fonts/arita-buri-hairline.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 250;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Arita Buri";
-  src: url("/fonts/arita-buri-light.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Arita Buri";
-  src: url("/fonts/arita-buri-medium.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Arita Buri";
-  src: url("/fonts/arita-buri-semibold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Arita Buri";
-  src: url("/fonts/arita-buri-bold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
+@import url("https://cdn.jsdelivr.net/gh/eunchurn/NanumSquareNeo@0.0.6/nanumsquareneovar.css");
 
 :root {
   --font-text:
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --font-display: "Arita Buri", "Apple SD Gothic Neo", serif;
+  --font-display: "NanumSquareNeoVar", "Apple SD Gothic Neo", sans-serif;
   --font-logo:
     "Wanted Sans Variable", "Wanted Sans", "Apple SD Gothic Neo", sans-serif;
   --ink: #222;
@@ -3659,8 +3624,8 @@ html[data-theme="dark"] .article-reading-progress {
   font-size: clamp(1.9rem, 2.6vw, 2.35rem);
 }
 
-/* Display type uses the supplied Arita Buri family. Article body and editing
-   surfaces inherit Pretendard through --font-text for sustained reading. */
+/* Display type uses NanumSquare Neo. Article body and editing surfaces inherit
+   Pretendard through --font-text for sustained reading. */
 :is(
   .hero h1,
   .article h1,

@@ -10,52 +10,32 @@
           "attrs": {
             "id": "9Nyx1_ngrltn",
             "textAlign": "left"
-          },
-          "content": [
-            {
-              "type": "text",
-              "text": "원문: Devrel is more journalism than marketing - hire accordingly"
-            }
-          ]
+          }
+        },
+        {
+          "type": "bookmark",
+          "attrs": {
+            "id": "S2fEcqOqvSI9",
+            "url": "https://christianheilmann.com/2026/11/29/devrel-is-more-journalism-than-marketing/",
+            "title": "Devrel is more journalism than marketing - hire accordingly",
+            "description": "The job of a developer relations person is not to sing the praise of your products, but to collect outside feedback and improve internal communication to make them better. Much like a journalist has to report the facts instead of advertisements.",
+            "image": "https://christianheilmann.com/media/typewriter.webp",
+            "layout": "card",
+            "resolved": true
+          }
         },
         {
           "type": "paragraph",
           "attrs": {
-            "id": "UhmXC_7dT6i5",
+            "id": "eGMixii269Fa",
             "textAlign": "left"
-          },
-          "content": [
-            {
-              "type": "text",
-              "text": "저자: Christian Heilmann"
-            }
-          ]
+          }
         },
         {
-          "type": "paragraph",
+          "type": "horizontalRule",
           "attrs": {
-            "id": "XARph3SKCzjM",
-            "textAlign": "left"
-          },
-          "content": [
-            {
-              "type": "text",
-              "text": "원문 발행일: 2026년 11월 29일"
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "attrs": {
-            "id": "HVNw_GuEFFR8",
-            "textAlign": "left"
-          },
-          "content": [
-            {
-              "type": "text",
-              "text": "원문 링크: https://christianheilmann.com/2026/11/29/devrel-is-more-journalism-than-marketing/"
-            }
-          ]
+            "id": "Z-HP8NEAfzN3"
+          }
         },
         {
           "type": "paragraph",

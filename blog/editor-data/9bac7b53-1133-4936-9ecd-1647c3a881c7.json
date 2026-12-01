@@ -20,21 +20,8 @@
             "title": "Devrel is more journalism than marketing - hire accordingly",
             "description": "The job of a developer relations person is not to sing the praise of your products, but to collect outside feedback and improve internal communication to make them better. Much like a journalist has to report the facts instead of advertisements.",
             "image": "https://christianheilmann.com/media/typewriter.webp",
-            "layout": "card",
+            "layout": "bookmark",
             "resolved": true
-          }
-        },
-        {
-          "type": "paragraph",
-          "attrs": {
-            "id": "eGMixii269Fa",
-            "textAlign": "left"
-          }
-        },
-        {
-          "type": "horizontalRule",
-          "attrs": {
-            "id": "Z-HP8NEAfzN3"
           }
         },
         {

@@ -9,6 +9,13 @@ export const revalidate = 86400;
 
 type Params = Promise<{ id: string }>;
 
+function withoutEmoji(value: string) {
+  return value
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u200D\u20E3]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // Article writes create a new deployment, so pre-rendering keeps crawler and
 // share-preview traffic off the Fluid Function runtime.
 export function generateStaticParams() {
@@ -16,7 +23,7 @@ export function generateStaticParams() {
 }
 
 function summary(source: string, data: Record<string, unknown>) {
-  if (typeof data.description === "string" && data.description.trim()) return data.description.trim();
+  if (typeof data.description === "string" && data.description.trim()) return withoutEmoji(data.description.trim());
   const text = source
     .replace(/^---[\s\S]*?---/, "")
     .replace(/```[\s\S]*?```/g, " ")
@@ -25,7 +32,8 @@ function summary(source: string, data: Record<string, unknown>) {
     .replace(/[#>*_`~-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return text.length > 145 ? `${text.slice(0, 145).trimEnd()}…` : text;
+  const plainText = withoutEmoji(text);
+  return plainText.length > 145 ? `${plainText.slice(0, 145).trimEnd()}…` : plainText;
 }
 
 function postOgDetails(id: string) {
@@ -35,9 +43,9 @@ function postOgDetails(id: string) {
   const post = isPrivate ? undefined : getPosts(true).find((item) => item.id === id);
   const title = isPrivate
     ? "비공개 글"
-    : typeof data.title === "string" && data.title.trim() ? data.title.trim() : "wavy studio";
+    : typeof data.title === "string" && data.title.trim() ? withoutEmoji(data.title.trim()) || "wavy studio" : "wavy studio";
   const description = isPrivate ? "비공개 글입니다." : summary(source ?? "", data);
-  const context = [post?.series, post?.category].filter((value): value is string => Boolean(value)).join(" · ");
+  const context = withoutEmoji([post?.series, post?.category].filter((value): value is string => Boolean(value)).join(" · "));
   const date = isPrivate ? "" : typeof data.date === "string" ? data.date : "";
   const titleFontSize = title.length > 54 ? 48 : title.length > 34 ? 56 : 66;
 

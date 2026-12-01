@@ -64,23 +64,32 @@
           ]
         },
         {
-          "type": "paragraph",
+          "type": "blockquote",
           "attrs": {
-            "id": "bo1zDEU_L7SB",
-            "textAlign": "left"
+            "id": "l1wR4N9VnPXE"
           },
           "content": [
             {
-              "type": "text",
-              "text": "“Developer Relations는 마케팅보다 저널리즘에 훨씬 가깝습니다. Developer Advocate는 회사 제품을 판매하거나 광고하는 사람이 아니라, 제품을 평가하고 개선을 이끄는 사람이어야 합니다.”"
+              "type": "paragraph",
+              "attrs": {
+                "id": "bo1zDEU_L7SB",
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "“Developer Relations는 마케팅보다 저널리즘에 훨씬 가깝습니다. Developer Advocate는 회사 제품을 판매하거나 광고하는 사람이 아니라, 제품을 평가하고 개선을 이끄는 사람이어야 합니다.”"
+                }
+              ]
             }
           ]
         },
         {
-          "type": "paragraph",
+          "type": "heading",
           "attrs": {
             "id": "ql_c_5yYAiU4",
-            "textAlign": "left"
+            "textAlign": "left",
+            "level": 2
           },
           "content": [
             {
@@ -103,10 +112,11 @@
           ]
         },
         {
-          "type": "paragraph",
+          "type": "heading",
           "attrs": {
             "id": "3nlWMmKY64Bx",
-            "textAlign": "left"
+            "textAlign": "left",
+            "level": 2
           },
           "content": [
             {
@@ -129,10 +139,11 @@
           ]
         },
         {
-          "type": "paragraph",
+          "type": "heading",
           "attrs": {
-            "id": "tGYARsmKsReC",
-            "textAlign": "left"
+            "id": "r8C803UK72a3",
+            "textAlign": "left",
+            "level": 2
           },
           "content": [
             {
@@ -168,10 +179,11 @@
           ]
         },
         {
-          "type": "paragraph",
+          "type": "heading",
           "attrs": {
             "id": "jXbRY246fneR",
-            "textAlign": "left"
+            "textAlign": "left",
+            "level": 2
           },
           "content": [
             {
@@ -194,10 +206,11 @@
           ]
         },
         {
-          "type": "paragraph",
+          "type": "heading",
           "attrs": {
             "id": "lu5MElz5YYMp",
-            "textAlign": "left"
+            "textAlign": "left",
+            "level": 2
           },
           "content": [
             {

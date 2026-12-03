@@ -360,12 +360,18 @@ select {
   min-height: 320px;
   padding: 30px 24px;
 }
-.kb-posts-grid .kb-post-description {
+.kb-posts-grid .kb-post h2 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-weight: 500;
-  line-height: 1.75;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.kb-posts-grid .kb-post-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
   margin-bottom: 18px;
   overflow: hidden;
 }

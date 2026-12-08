@@ -1,0 +1,674 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "GlNxHcVNf-f5",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "최근에 AI Agentic UI에서 에이전트에게 지침 사항을 전달하기 위한 가이드라인 지침을 위해 채팅에서 “/” 을 입력하면 관련 가이드라인 목록을 제공하고, 사용자는 이를 선택하여 지침 파일로 요청을 할 수 있는 기능을 개발해야했다. 에디터에서 “/”를 입력하면 명령어 목록을 보여주는 기능은 노션 같은 문서 도구에서 자주 볼 수 있다. 사용자는 “/”를 입력하여 메뉴를 열고, 명령어를 고르거나 검색어를 이어서 입력한다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "0yp39HpwM6w-",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "예를 들어 “/” 뒤에 “heading”을입력하면 목록이 열린 상태로 관련 명령어를 찾을 수 있다. 반면 중간에 “/” 가 들어가거나, “/” 뒤에 공백이 포함된 일반 문장이 이어지면 이 메뉴를 닫고 싶을 수 있다. 이 동작을 구현할 때는 입력 값의 어떤 형태를 명령어 입력으로 볼 지 먼저 정해야한다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "yHyBy4SOM-0s",
+            "textAlign": "left",
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "사전 조건 알아보기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "HSp8pOrLDXiH",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "개발을 진행할 때 여러 노션, 블록 에디터 기반의 여러 예시들을 확인해보면 “/”를 통한 커맨드에서 아래와 같은 조건을 따른다."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "attrs": {
+            "id": "jo_8ySbASmcs"
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "kTMxxjVbBJ28"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "cX2T7BgZ-WBh",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "“/” 를 입력했을 때 가이드라인 이름이 표시되어야한다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "Rg_noIBK6Izd"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "lLcSq0d5UrHO",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "“/analysis” 와 같이 가이드라인 이름을 입력했을 때 검색된 가이드라인이 표시되어야한다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "2b5dMsk-rsG4"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "EcCTnWzb7TYH",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "”/analysis 2” 와 공백이 들어간 경우에는 가이드라인이 표시되면 안된다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "yKRqtvt1Jocn"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "NrEIFjp_GDuY",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "“"
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ],
+                      "text": "내용"
+                    },
+                    {
+                      "type": "text",
+                      "text": " /analysis” 내용 이후에 들어간 커맨드에 대해서도 가이드라인이 표시되면 안된다."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "Dqb74H2_ySwt",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "어떻게 구현할 수 있을까?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "q9g5VOZNOPLG",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "구현을 하기 전에 두 가지 방법으로 생각을 했다. 그냥 메서드를 통해 분기로 구현하는 방법과 정규표현식을 통해 구현하는 방식이 존재하며 각 방법 별로 어떻게 이를 구현할 수 있는지 알아보고자 한다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "e9jZ8RW9E2jT",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "정규표현식 ㅡ 정규 표현식으로 구현해보기"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "Qy-4JhWshaii",
+            "language": "text"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "const isValidSlashCommand = (value) => {\n\treturn /^\\/\\S*$/.test(value);\n});"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "eT0cNKwGNbH2",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "변경된 값이 함수 내부로 들어오는 경우에 정규식의 test() 값이 조건에 맞으면 true를,맞지 않으면 false를 반환하게 된다. 그 결과를 대입하여 입력이 바뀔때마다 가이드 표시 상태를 함께 갱신할 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "gxfjrQFbmtLa",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "정규표현식 ㅡ 정규식 읽어보기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "_7j__pG7Gidj",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "정규식이 너무 어려워서.. 어떻게 읽는지는 에이전트에게 물어보면서 배웠다, 정규식은 아래와 같이 나눠 읽을 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "NLfrtHgWYl71",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "/^\\/\\S*$/"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "attrs": {
+            "id": "bwyZbLHo-UTD"
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "hOkV3Ds7-qvT"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "7fswSnnCDIfR",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "^ : 문자열의 시작한다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "vyNqvQkCxoOt"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "PseykH6PvGh9",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "/ : 문자 “/” 자체를 의미한다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "l7YoILFiRAMs"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "Gij2f0gh-Krk",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "S* : 공백이 아닌 문자가 0개 이상"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "B4sB0KuRcpEO"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "qw6jGut59yW8",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "$ : 문자열의 끝"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "9MQaFk57nTuO",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "/"
+            },
+            {
+              "type": "text",
+              "text": "는 정규식에서 특별한 의미를 가지므로, 실제 슬래시 문자로 사용하기 위해 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "\\/"
+            },
+            {
+              "type": "text",
+              "text": "로 적는다. "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "\\S"
+            },
+            {
+              "type": "text",
+              "text": "는 공백이 아닌 문자 하나를 뜻하고, 뒤에 는 앞의 패턴이 0번 이상 반복될 수 있다는 뜻이다."
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ],
+              "text": " 따라서 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "\\S*"
+            },
+            {
+              "type": "text",
+              "text": " 문자가 아직 없는 경우도 허용한다. 문자열의 시작부터 끝까지 모두 일치해야하므로, 중간에 공백이 들어가거나 / 앞에 다른 문자가 있으면 결과는 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "false"
+            },
+            {
+              "type": "text",
+              "text": "가 된다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "Dd0ZfMv60aOZ",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "정규표현식 ㅡ 결과 확인해보기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "FcckzIIT1_Ee",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "이렇게 입력 형식을 확인하면 가이드라인은 항상 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "/"
+            },
+            {
+              "type": "text",
+              "text": "로시작하게 되고, 공백이 없는 동안 열려있는 것을 확인할 수 있다. 공백이 입력되면 자동적으로 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "false"
+            },
+            {
+              "type": "text",
+              "text": "처리되어 숨김 처리를 할 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "tE1M5dP8lXpU",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "/ → true"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "s-tJWV9wq2Hb",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "/analysis → true"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "hbLgAmkHCv9s",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "/analysis 2 → false (공백이 섞여있기 때문에 false가 된다)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "As3kP9GFH5lq",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "내용 /analysis → false (다른 내용 뒤에 커맨드 키를 사용했기 때문에 false가 된다)"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "KfvShUm2ryYO",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "문자열 메서드로 해결하기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "wTblN1XkcQ5r",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "정규식이 사실 낯설 수 있다, 그 누가 정규식을 매번 외워서 직접하겠는가.. 문자열 메서드로도 같은 조건을 표현할 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "MrbrrPB3z8S6",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "const isCommandInput = (value) => value.startWith(‘/‘) && !value.includes(‘ ’);"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "1ERuyQB2S_Ro",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "이방식 역시 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "/"
+            },
+            {
+              "type": "text",
+              "text": "로 시작하고 공백이 없는지를 확인한다. 정규식 버전은 조건이 한 패턴에 모여있고, 문자열 메서드 버전은 조건을 각각 읽을 수 있다는 점에서 차이가 있다. 단 탭이나 줄바꿈도 공백처럼 취급해야한다면 정규식으로 표현하는 것이 더 넓게 대응할 수 있다. "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "includes(‘ ‘)"
+            },
+            {
+              "type": "text",
+              "text": "는 일반 공백 문자만 검사한다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "rg_rzH6n3Ca_",
+            "textAlign": "left",
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "결과 확인하기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "S3Fw8huE_Ap9",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ],
+              "text": "동영상 첨부 예정"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "DVDWjPQo94C8",
+            "textAlign": "left"
+          }
+        }
+      ]
+    }
+  }
+]

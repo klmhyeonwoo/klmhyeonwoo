@@ -1,3 +1,4 @@
+import { seoDescription } from "@/lib/seo";
 import matter from "gray-matter";
 import { ImageResponse } from "next/og";
 import { getPost, getPosts } from "@/lib/posts";
@@ -5,7 +6,7 @@ import { getPost, getPosts } from "@/lib/posts";
 export const alt = "wavy studio 게시글";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const revalidate = 86400;
+export const revalidate = false;
 
 type Params = Promise<{ id: string }>;
 
@@ -23,24 +24,14 @@ export function generateStaticParams() {
 }
 
 function summary(source: string, data: Record<string, unknown>) {
-  if (typeof data.description === "string" && data.description.trim()) return withoutEmoji(data.description.trim());
-  const text = source
-    .replace(/^---[\s\S]*?---/, "")
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_`~-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const plainText = withoutEmoji(text);
-  return plainText.length > 145 ? `${plainText.slice(0, 145).trimEnd()}…` : plainText;
+  return withoutEmoji(seoDescription(matter(source).content, typeof data.description === "string" ? data.description : undefined) ?? "");
 }
 
 function postOgDetails(id: string) {
   const source = getPost(id);
   const { data } = source ? matter(source) : { data: {} as Record<string, unknown> };
   const isPrivate = data.private === true;
-  const post = isPrivate ? undefined : getPosts(true).find((item) => item.id === id);
+  const post = isPrivate ? undefined : getPosts().find((item) => item.id === id);
   const title = isPrivate
     ? "비공개 글"
     : typeof data.title === "string" && data.title.trim() ? withoutEmoji(data.title.trim()) || "wavy studio" : "wavy studio";

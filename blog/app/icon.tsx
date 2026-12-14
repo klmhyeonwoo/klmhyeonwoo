@@ -9,7 +9,7 @@ export default function Icon() {
       <div
         style={{
           alignItems: "center",
-          background: "#ffffff",
+          background: "#f4c542",
           display: "flex",
           height: "100%",
           justifyContent: "center",

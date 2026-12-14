@@ -5,7 +5,7 @@ import { getSeries } from "@/lib/series";
 export const alt = "wavy studio 아티클 시리즈";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const revalidate = 86400;
+export const revalidate = false;
 
 type Params = Promise<{ id: string }>;
 

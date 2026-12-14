@@ -73,12 +73,15 @@ function YouTube({ source, update }: { source: Exclude<Source, { type: "audio" }
 
 export function ListeningPlayer({ track, index }: { track: Track; index: number }) {
   const [status, setStatus] = useState<Status>("ready");
+  const [failedCover, setFailedCover] = useState<string | null>(null);
   const source = sourceFor(track.url);
   const stop = () => setStatus("ready");
   if (!source) return null;
+  const cover = source.type === "video" ? `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg` : null;
+  const visibleCover = cover && failedCover !== cover ? cover : null;
   return <section className={s.player} aria-label="음악 플레이어">
     <div className={s.deck} data-playing={status === "playing"} aria-hidden="true">
-      <div className={s.disc}><span>wavy</span></div>
+      <div className={`${s.disc}${visibleCover ? ` ${s.discWithCover}` : ""}`}>{visibleCover ? <img className={s.discCover} src={visibleCover} alt="" referrerPolicy="no-referrer" onError={() => setFailedCover(visibleCover)} /> : <span>wavy</span>}</div>
       <div className={s.arm} />
       <span className={s.rpm}>33 ⅓ RPM</span>
     </div>

@@ -1,5 +1,8 @@
 "use client";
 
+import { Select } from "@base-ui/react/select";
+import { ChevronDown, Check } from "lucide-react";
+import { CodePreview } from "./code-preview";
 import { Extension, InputRule } from "@tiptap/core";
 import { EditorFileDrop } from "./editor-file-drop";
 import { ImageCarousel } from "./image-carousel";
@@ -70,7 +73,21 @@ const carouselSlashItem: SlashItem = {
   when: (editor) => Boolean(editor.schema.nodes.imageCarousel),
   run: ({ editor, range }) => editor.chain().focus().deleteRange(range).insertContent({ type: "imageCarousel", content: [{ type: "image", attrs: { src: "" } }] }).run(),
 };
-const slashItemsWithHeadingFour = defaultSlashItems.flatMap((item) => item.id === "paragraph" ? [item, carouselSlashItem] : item.id === "heading-3" ? [item, headingFourSlashItem] : [item]);
+function exampleCommand(language: "html" | "tsx"): SlashItem {
+  return {
+    id: "example-" + language, title: language === "html" ? "HTML 미리보기" : "React 미리보기",
+    group: "Basic blocks", icon: "code", description: "코드 작성 후 실행 결과 확인",
+    aliases: language === "html" ? ["html"] : ["react", "리액트", "tsx", "jsx"],
+    when: (editor) => Boolean(editor.schema.nodes.codeBlock),
+    run: ({ editor, range }) => editor.chain().focus().deleteRange(range).setNode("codeBlock", { language }).run(),
+  };
+}
+const slashItemsWithHeadingFour = defaultSlashItems.flatMap((item) => {
+  if (item.id === "paragraph") return [item, carouselSlashItem];
+  if (item.id === "heading-3") return [item, headingFourSlashItem];
+  if (item.id === "code-block") return [item, exampleCommand("html"), exampleCommand("tsx")];
+  return [item];
+});
 
 // Keep small, familiar writing shortcuts in prose without changing code or
 // URLs. The rule runs as soon as `->` is complete; undo restores the source
@@ -117,10 +134,16 @@ function CodeBlockView({ node, updateAttributes }: NodeViewProps) {
   const language = typeof node.attrs.language === "string" && node.attrs.language ? node.attrs.language : "text";
   return <NodeViewWrapper as="div" className="tiptap-code-block">
     <div className="tiptap-code-block-header" contentEditable={false}>
-      <label>코드 언어<select value={language} onPointerDown={(event) => event.stopPropagation()} onChange={(event) => updateAttributes({ language: event.target.value })}>{codeLanguages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <Select.Root value={language} onValueChange={(value) => { if (value) updateAttributes({ language: value }); }}>
+        <Select.Trigger className="language-trigger" aria-label="코드 언어">{codeLanguages.find(([id]) => id === language)?.[1] ?? language}<ChevronDown size={14} /></Select.Trigger>
+        <Select.Portal><Select.Positioner className="language-layer" align="start" sideOffset={5} alignItemWithTrigger={false}>
+          <Select.Popup className="language-options">{codeLanguages.map(([value, label]) => <Select.Item key={value} value={value} className="language-option"><Select.ItemText>{label}</Select.ItemText><Select.ItemIndicator><Check size={14} /></Select.ItemIndicator></Select.Item>)}</Select.Popup>
+        </Select.Positioner></Select.Portal>
+      </Select.Root>
       <span>Tab으로 들여쓰기</span>
     </div>
     <pre><NodeViewContent<"code"> as="code" /></pre>
+    {["html", "jsx", "tsx", "react"].includes(language) && <CodePreview key={language} language={language} source={node.textContent} />}
   </NodeViewWrapper>;
 }
 

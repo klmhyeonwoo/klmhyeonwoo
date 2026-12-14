@@ -6,10 +6,7 @@ import { type ComponentProps, useCallback, useRef } from "react";
 
 type PrefetchLinkProps = LinkProps & Omit<ComponentProps<typeof Link>, keyof LinkProps>;
 
-/**
- * Keeps Next's viewport prefetch and starts an additional RSC prefetch only
- * when someone signals an intention to navigate (hover, keyboard focus, touch).
- */
+// Fetch an article on intent, never the entire visible list.
 export function PrefetchLink({ href, onFocus, onMouseEnter, onTouchStart, ...props }: PrefetchLinkProps) {
   const router = useRouter();
   const hasPrefetched = useRef(false);
@@ -23,7 +20,7 @@ export function PrefetchLink({ href, onFocus, onMouseEnter, onTouchStart, ...pro
     <Link
       {...props}
       href={href}
-      prefetch
+      prefetch={false}
       onMouseEnter={(event) => {
         prefetch();
         onMouseEnter?.(event);

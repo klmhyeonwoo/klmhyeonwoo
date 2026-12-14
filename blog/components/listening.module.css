@@ -64,6 +64,9 @@
 .disc::before { width: 36%; background: linear-gradient(160deg, #fff3c0, #ff957f); box-shadow: 0 0 0 4px #181a21; }
 .disc::after { width: 3%; background: #ecf2ff; box-shadow: 0 0 0 2px #212534; }
 .disc span { z-index: 1; color: #342226; transform: translateY(-130%); font: 800 clamp(13px, 2vw, 22px)/1 var(--font-logo); letter-spacing: -.08em; }
+.discWithCover::before { display: none; }
+.discCover { position: absolute; z-index: 1; top: 50%; left: 50%; width: 36%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; transform: translate(-50%, -50%); box-shadow: 0 0 0 4px #181a21; }
+.discWithCover::after { z-index: 2; }
 .deck[data-playing="true"] .disc { animation-play-state: running; }
 @keyframes groove { to { transform: rotate(1turn); } }
 .arm {

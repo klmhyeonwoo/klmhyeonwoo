@@ -96,7 +96,7 @@ export function ListeningRoom() {
   const settings = authenticated ? draft ?? saved : published;
   function close() { setEditing(false); setDraft(null); }
   return <main className={s.room}>
-    <div className={s.line}><div><span className={s.kicker}>WAVY LISTENING ROOM</span><h1>음감회</h1></div>
+    <div className={s.line}><div><h1>음감회</h1></div>
       {authenticated && !editing && <button type="button" onClick={() => setEditing(true)}><SlidersHorizontal size={15} />선곡 편집</button>}
     </div>
     {authenticated && editing ? <Editor initial={settings ?? { cycle: "daily", tracks: [] }} close={close}

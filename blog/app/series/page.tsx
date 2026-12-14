@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { title: "아티클 시리즈", description: "주제별로 이어지는 wavy studio의 아티클 컬렉션입니다.", url: "/series", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wavy studio 아티클 시리즈" }] },
 };
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export default async function SeriesPage() {
   const posts = getPosts(true);

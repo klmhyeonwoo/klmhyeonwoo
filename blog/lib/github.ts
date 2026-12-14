@@ -231,3 +231,7 @@ export async function saveProfile(profile: { name: string; image: string; markdo
 export async function saveSiteSettings(settings: SiteSettings) {
   await writeFile("blog/content/site-settings.json", JSON.stringify(settings, null, 2), "Update blog settings");
 }
+
+export async function saveListening(settings: import("./listening").ListeningSettings) {
+  await writeFile("blog/content/listening.json", JSON.stringify(settings, null, 2) + "\n", "Update listening room");
+}

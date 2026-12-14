@@ -2,9 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { FormEvent, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { FormEvent, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Button } from "@base-ui/react/button";
 import { Input } from "@base-ui/react/input";
+import { Popover } from "@base-ui/react/popover";
+import { Check, ChevronDown, Files, List, LockKeyhole, Plus } from "lucide-react";
+import { DeleteAction, WritingCover, WritingField, WritingPopup } from "./writing-controls";
+import "./writing.css";
 import { formatDraftSavedAt, formatPostDate } from "@/lib/post-date";
 import type { PostMeta } from "@/lib/posts";
 import type { Category } from "@/lib/posts";
@@ -56,30 +60,6 @@ function optionId(name: string, prefix: string) {
   return normalized || `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
-function TitleField({ value, onValueChange }: { value: string; onValueChange: (value: string) => void }) {
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  const resize = useCallback(() => {
-    const input = inputRef.current;
-    if (!input) return;
-    input.style.height = "0px";
-    input.style.height = `${Math.max(input.scrollHeight, 56)}px`;
-  }, []);
-
-  useLayoutEffect(resize, [resize, value]);
-
-  return <textarea
-    aria-label="글 제목"
-    className="title-input"
-    onChange={(event) => onValueChange(event.target.value)}
-    onInput={resize}
-    placeholder="글 제목"
-    ref={inputRef}
-    rows={1}
-    value={value}
-  />;
-}
-
 export function AdminClient({ authenticated: initiallyAuthenticated, initialPost, initialDraft, defaultSeriesId, posts, drafts, categories: initialCategories, series: initialSeries }: Props) {
   const initialEntry = initialPost ?? initialDraft;
   const { authenticated: sessionAuthenticated, updateSession } = useAdminSession();
@@ -115,10 +95,7 @@ export function AdminClient({ authenticated: initiallyAuthenticated, initialPost
     ...series.map((item) => ({ title: item.name, href: `/series/${item.id}`, description: "아티클 시리즈" })),
     ...posts.map((item) => ({ title: item.title, href: `/posts/${item.id}`, description: "게시글" })),
   ], [posts, series]);
-  const removeDraft = useCallback(async (event: MouseEvent<HTMLButtonElement>, draft: DraftMeta) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (!window.confirm(`“${draft.title || "제목 없는 임시글"}”을 삭제할까요?`)) return;
+  const removeDraft = useCallback(async (draft: DraftMeta) => {
     setDeletingDraftIds((current) => new Set(current).add(draft.id));
     try {
       const response = await fetch("/api/draft", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: draft.id }) });
@@ -127,6 +104,8 @@ export function AdminClient({ authenticated: initiallyAuthenticated, initialPost
       setDeletedDraftIds((current) => new Set(current).add(draft.id));
       window.localStorage.removeItem(`blog-draft:${draft.id}`);
       if (draft.id === postId) window.location.href = "/ykk";
+    } catch {
+      setMessage("임시글을 삭제하지 못했습니다.");
     } finally {
       setDeletingDraftIds((current) => { const next = new Set(current); next.delete(draft.id); return next; });
     }
@@ -328,7 +307,7 @@ export function AdminClient({ authenticated: initiallyAuthenticated, initialPost
       setMessage("카테고리는 하나 이상 남겨야 합니다.");
       return false;
     }
-    if (!window.confirm("카테고리를 삭제할까요? 연결된 글은 미분류로 표시됩니다.")) return false;
+
     const next = categories.filter((item) => item.id !== id);
     try {
       const response = await fetch("/api/categories", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ categories: next }) });
@@ -343,7 +322,6 @@ export function AdminClient({ authenticated: initiallyAuthenticated, initialPost
   }
 
   async function deleteSeries(id: string) {
-    if (!window.confirm("시리즈를 삭제할까요? 연결된 글은 시리즈 없음으로 표시됩니다.")) return false;
     const next = series.filter((item) => item.id !== id);
     try {
       const response = await fetch("/api/series", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ series: next }) });
@@ -356,6 +334,8 @@ export function AdminClient({ authenticated: initiallyAuthenticated, initialPost
       return false;
     }
   }
+
+  const availableDrafts = drafts.filter((draft) => !deletedDraftIds.has(draft.id));
 
   if (!authenticated) {
     return (
@@ -372,36 +352,58 @@ export function AdminClient({ authenticated: initiallyAuthenticated, initialPost
   }
 
   return (
-    <main className="admin-shell">
+    <main className="admin-shell writing-workspace">
       <header className="admin-header">
         <div aria-label="글 작성 동작" className="admin-actions">
-          {draftStatus && <span aria-live="polite" className="draft-status" role="status">{draftStatus}</span>}
-          {postId && <Link className="new-post-button" href="/ykk">새 글</Link>}
-          <Button aria-keyshortcuts="Meta+S Control+S" className="draft-button" onClick={saveDraft} disabled={saving || savingDraft} title="⌘S 또는 Ctrl+S">{savingDraft ? <><span className="async-spinner" aria-hidden="true" />임시 저장 중…</> : "임시 저장"}</Button>
+          <Popover.Root>
+            <Popover.Trigger className="writing-library-trigger"><Files size={16} aria-hidden />내 글<ChevronDown size={14} aria-hidden /></Popover.Trigger>
+            <WritingPopup label="내 글">
+              <div className="writing-library">
+                <h2>임시글 <span>{availableDrafts.length}</span></h2>
+                {availableDrafts.length ? availableDrafts.map((draft) => <div key={draft.id} className="writing-item">
+                  <Link href={`/ykk?draft=${draft.id}`} aria-current={draft.id === postId ? "page" : undefined}>
+                    <span>{draft.title || "제목 없는 임시글"}</span><small>{formatDraftSavedAt(draft.updatedAt)}</small>
+                  </Link>
+                  {deletingDraftIds.has(draft.id) ? <span className="draft-spinner" role="status" aria-label="삭제 중" /> :
+                    <DeleteAction name={draft.title || "제목 없는 임시글"} description="이 임시글을 삭제하면 되돌릴 수 없습니다." disabled={false} onDelete={() => void removeDraft(draft)} />}
+                </div>) : <p>저장된 임시글이 없습니다.</p>}
+                <h2>발행한 글 <span>{posts.length}</span></h2>
+                {posts.map((post) => <Link key={post.id} href={`/ykk?id=${post.id}`} aria-current={post.id === postId ? "page" : undefined}>
+                  <span>{post.title}</span>{post.isPrivate && <PrivateLockIcon />}<small>{formatPostDate(post.date)}</small>
+                </Link>)}
+              </div>
+            </WritingPopup>
+          </Popover.Root>
+          <span aria-live="polite" className="writing-status" role="status" title={draftStatus}>
+            {draftStatus && <Check size={14} aria-hidden />}<span>{draftStatus}</span>
+          </span>
+          {postId && <Link className="new-post-button" href="/ykk"><Plus size={15} aria-hidden />새 글</Link>}
+          <Button aria-keyshortcuts="Meta+S Control+S" className="draft-button" onClick={saveDraft} disabled={saving || savingDraft} title="⌘S 또는 Ctrl+S">
+            {savingDraft && <span className="async-spinner" aria-hidden="true" />}{savingDraft ? "저장 중…" : "임시 저장"}
+          </Button>
           <Button onClick={publish} disabled={saving || savingDraft}>{saving ? <><span className="async-spinner" aria-hidden="true" />저장 중…</> : "발행하기"}</Button>
         </div>
       </header>
-      <TitleField value={title} onValueChange={setTitle} />
-      <div className="metadata">
-        <Input value={description} onValueChange={setDescription} placeholder="짧은 소개 (선택)" aria-label="짧은 소개" />
-        <Input value={coverImage} onValueChange={setCoverImage} placeholder="대표 이미지 URL (선택)" aria-label="대표 이미지 URL" />
-        <div className="metadata-selects"><NotionSelect label="카테고리" value={categoryId} options={categories} placeholder="카테고리 선택" onValueChange={setCategoryId} onCreate={createCategory} onDelete={deleteCategory} /><NotionSelect label="아티클 시리즈" value={seriesId} options={series} placeholder="시리즈 없음" allowEmpty onValueChange={setSeriesId} onCreate={createSeries} onDelete={deleteSeries} /></div>
-        <div className="private-post-controls">
-          <label className="private-toggle"><input type="checkbox" checked={isPrivate} onChange={(event) => setIsPrivate(event.target.checked)} />비공개 글 <span>관리자만 볼 수 있습니다</span></label>
-          <label className="private-toggle"><input type="checkbox" checked={showInList} onChange={(event) => setShowInList(event.target.checked)} />전체 목록에 노출</label>
+      <WritingCover value={coverImage} onValueChange={setCoverImage} />
+      <WritingField title label="글 제목" placeholder="글 제목" value={title} onValueChange={setTitle} />
+      <WritingField label="짧은 소개" placeholder="짧은 소개 (선택)" value={description} onValueChange={setDescription} />
+      <section className="writing-properties" aria-label="글 속성">
+        <div>
+          <NotionSelect label="카테고리" value={categoryId} options={categories} placeholder="카테고리 선택" onValueChange={setCategoryId} onCreate={createCategory} onDelete={deleteCategory} />
+          <NotionSelect label="아티클 시리즈" value={seriesId} options={series} placeholder="시리즈 없음" allowEmpty onValueChange={setSeriesId} onCreate={createSeries} onDelete={deleteSeries} />
         </div>
-      </div>
+        <div>
+          <button type="button" className="writing-switch" role="switch" aria-checked={isPrivate} onClick={() => setIsPrivate(!isPrivate)}>
+            <LockKeyhole size={16} aria-hidden />비공개 글 <small>관리자만 볼 수 있습니다</small><span />
+          </button>
+          <button type="button" className="writing-switch" role="switch" aria-checked={showInList} onClick={() => setShowInList(!showInList)}>
+            <List size={16} aria-hidden />전체 목록에 노출<span />
+          </button>
+        </div>
+      </section>
       {draftReady ? <Editor initialBlocks={initialBlocks} mentions={editorMentions} onChange={updateContent} /> : <section className="editor-loading">임시 저장본을 불러오는 중…</section>}
       <ToastMessage message={message} tone={messageTone(message)} />
       {publishedPostId && <Link className="published-link" href={`/posts/${publishedPostId}`}>발행된 글 보기</Link>}
-      <section className="draft-list">
-        <h2>임시글</h2>
-        {drafts.filter((draft) => !deletedDraftIds.has(draft.id)).length > 0 ? drafts.filter((draft) => !deletedDraftIds.has(draft.id)).map((draft) => <div className="draft-list-row" key={draft.id}><Link href={`/ykk?draft=${draft.id}`}>{draft.title || "제목 없는 임시글"}<span>{formatDraftSavedAt(draft.updatedAt)}</span></Link><button type="button" className="draft-delete" onClick={(event) => void removeDraft(event, draft)} disabled={deletingDraftIds.has(draft.id)} aria-label={`${draft.title || "제목 없는 임시글"} 삭제`}>{deletingDraftIds.has(draft.id) ? <><span className="draft-spinner" aria-hidden="true" /> <span className="sr-only">삭제 중</span></> : "삭제"}</button></div>) : <p className="empty-list">저장된 임시글이 없습니다.</p>}
-      </section>
-      <section className="draft-list">
-        <h2>발행한 글</h2>
-        {posts.map((post) => <Link key={post.id} href={`/ykk?id=${post.id}`}>{post.title}{post.isPrivate && <PrivateLockIcon />}<span>{formatPostDate(post.date)}</span></Link>)}
-      </section>
     </main>
   );
 }

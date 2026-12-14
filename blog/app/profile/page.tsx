@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 // Profile edits explicitly revalidate this page. Do not compile its MDX for
 // every anonymous visit merely to determine whether the visitor is an admin.
-export const revalidate = 3600;
+export const revalidate = false;
 
 export default async function ProfilePage() {
   const profile = getProfile();

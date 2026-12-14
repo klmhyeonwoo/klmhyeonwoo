@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
@@ -9,6 +10,8 @@ export type SearchablePost = {
   category: string;
   categoryId: string;
   series?: string;
+  description?: string;
+  excerpt?: string;
 };
 
 function normalize(value: string) {
@@ -40,9 +43,10 @@ export function PostSearch({ categoryId, initialQuery, posts, onSearch, onNaviga
     if (!needle) return { posts: [], topics: [] as Array<{ label: string; href: string; type: string }> };
 
     const matchedPosts = posts
+      .filter((post) => !categoryId || post.categoryId === categoryId)
       .map((post) => {
         const title = normalize(post.title);
-        const context = normalize(`${post.category} ${post.series ?? ""}`);
+        const context = normalize(`${post.category} ${post.series ?? ""} ${post.description ?? ""} ${post.excerpt ?? ""}`);
         const score = title.startsWith(needle) ? 3 : title.includes(needle) ? 2 : context.includes(needle) ? 1 : 0;
         return { post, score };
       })
@@ -68,12 +72,14 @@ export function PostSearch({ categoryId, initialQuery, posts, onSearch, onNaviga
   function submit(event: FormEvent<HTMLFormElement>) {
     if (!onSearch) return;
     event.preventDefault();
+    setOpen(false);
     onSearch(query);
   }
 
   function navigate(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    setOpen(false);
     onNavigate(href);
   }
 
@@ -86,6 +92,7 @@ export function PostSearch({ categoryId, initialQuery, posts, onSearch, onNaviga
       aria-expanded={open && hasSuggestions}
       autoComplete="off"
       id="post-search"
+      maxLength={120}
       name="q"
       onBlur={() => window.setTimeout(() => setOpen(false), 120)}
       onChange={(event) => {
@@ -103,17 +110,17 @@ export function PostSearch({ categoryId, initialQuery, posts, onSearch, onNaviga
       type="search"
       value={query}
     />
-    <button type="submit">검색</button>
+    <button type="submit" aria-label="검색"><Search size={17} /></button>
     {open && hasSuggestions && <aside aria-label="연관 검색어" className="kb-search-suggestions" id="post-search-suggestions">
       {suggestions.posts.length > 0 && <section>
         <p>관련 글</p>
-        {suggestions.posts.map((post) => <Link href={`/posts/${post.id}`} key={post.id} onMouseDown={(event) => event.preventDefault()}><strong>{post.title}</strong><small>{post.series || post.category}</small></Link>)}
+        {suggestions.posts.map((post) => <Link prefetch={false} href={`/posts/${post.id}`} key={post.id} onMouseDown={(event) => event.preventDefault()}><strong>{post.title}</strong><small>{post.series || post.category}</small></Link>)}
       </section>}
       {suggestions.topics.length > 0 && <section>
         <p>관련 주제</p>
-        {suggestions.topics.map((topic) => <Link href={topic.href} key={`${topic.type}-${topic.label}`} onMouseDown={(event) => event.preventDefault()} onClick={(event) => navigate(event, topic.href)}><span>{topic.type}</span>{topic.label}</Link>)}
+        {suggestions.topics.map((topic) => <Link prefetch={false} href={topic.href} key={`${topic.type}-${topic.label}`} onMouseDown={(event) => event.preventDefault()} onClick={(event) => navigate(event, topic.href)}><span>{topic.type}</span>{topic.label}</Link>)}
       </section>}
-      <Link className="kb-search-all" href={searchHref(query, categoryId)} onMouseDown={(event) => event.preventDefault()} onClick={(event) => navigate(event, searchHref(query, categoryId))}>“{query.trim()}” 전체 검색</Link>
+      <Link prefetch={false} className="kb-search-all" href={searchHref(query, categoryId)} onMouseDown={(event) => event.preventDefault()} onClick={(event) => navigate(event, searchHref(query, categoryId))}>“{query.trim()}” 전체 검색</Link>
     </aside>}
   </form>;
 }

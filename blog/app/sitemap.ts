@@ -1,35 +1,27 @@
 import type { MetadataRoute } from "next";
-import { getPosts } from "@/lib/posts";
+import { getPosts, type PostMeta } from "@/lib/posts";
 import { getSeries } from "@/lib/series";
+import { articleDates, canonicalPostId } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site-url";
 
+function latest(posts: PostMeta[]) {
+  return posts.map((post) => articleDates(post).modifiedTime).filter(Boolean).sort().at(-1);
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/profile"), changeFrequency: "monthly", priority: 0.6 },
-    { url: absoluteUrl("/series"), changeFrequency: "weekly", priority: 0.7 },
-  ];
-
-  const allPosts = getPosts();
-  const posts = allPosts.map((post) => ({
-    url: absoluteUrl(`/posts/${post.id}`),
-    lastModified: post.updatedAt || post.publishedAt || post.date,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  const series = getSeries().map((item) => {
-    const lastModified = allPosts
-      .filter((post) => post.seriesId === item.id)
-      .map((post) => post.updatedAt || post.publishedAt || post.date)
-      .sort((left, right) => right.localeCompare(left))[0];
-    return {
-      url: absoluteUrl(`/series/${item.id}`),
-      ...(lastModified ? { lastModified } : {}),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    };
+  const posts = getPosts().filter((post) => canonicalPostId(post.id) === post.id);
+  const series = getSeries().flatMap(({ id }) => {
+    const items = posts.filter((post) => post.seriesId === id);
+    return items.length ? [{ url: absoluteUrl(`/series/${id}`), lastModified: latest(items) }] : [];
   });
 
-  return [...staticPages, ...series, ...posts];
+  // Omit lastmod for pages without an editorial date. A deployment is not an edit.
+  return [
+    { url: absoluteUrl("/"), lastModified: latest(posts.filter((post) => post.showInList)) },
+    { url: absoluteUrl("/profile") },
+    { url: absoluteUrl("/listening") },
+    { url: absoluteUrl("/series"), lastModified: latest(posts.filter((post) => post.seriesId)) },
+    ...series,
+    ...posts.map((post) => ({ url: absoluteUrl(`/posts/${post.id}`), lastModified: articleDates(post).modifiedTime })),
+  ];
 }

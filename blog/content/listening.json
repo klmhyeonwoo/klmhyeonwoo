@@ -1,0 +1,17 @@
+{
+  "cycle": "daily",
+  "tracks": [
+    {
+      "title": "SoundHelix Song 1",
+      "artist": "T. Schürger",
+      "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+      "sample": true
+    },
+    {
+      "title": "SoundHelix Song 2",
+      "artist": "T. Schürger",
+      "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+      "sample": true
+    }
+  ]
+}

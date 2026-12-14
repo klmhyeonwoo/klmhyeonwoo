@@ -26,7 +26,9 @@ import { PostColumn, PostColumns } from "@/components/post-columns";
 import { getTableOfContents, rehypeHeadingIds } from "@/lib/table-of-contents";
 import { absoluteUrl } from "@/lib/site-url";
 import { convertBlocks, markdownFor } from "@/lib/slash-content";
-import { postExcerpt } from "@/lib/post-excerpt";
+import { canonicalPostId, seoDescription } from "@/lib/seo";
+import { isValidElement, type ReactNode } from "react";
+import { CodePreview } from "./code-preview";
 
 import { shortPostId } from "@/lib/short-post-id";
 import { createHash } from "node:crypto";
@@ -36,7 +38,7 @@ import { PrivatePostCode } from "@/components/private-post-code";
 // bundled language (hundreds of grammars) on each cold start, which dominated
 // Fluid Active CPU. Any other language is loaded lazily on demand.
 const shikiLanguages = ["javascript", "typescript", "jsx", "tsx", "json", "html", "css", "scss", "vue", "bash", "shell", "yaml", "markdown", "diff", "python", "sql", "java", "kotlin", "go", "rust", "c", "cpp", "xml", "ini", "toml", "dockerfile", "graphql"];
-const shikiOptions = { themes: { light: "github-light", dark: "github-dark" }, langs: shikiLanguages, lazy: true, fallbackLanguage: "text" } as const;
+const shikiOptions = { addLanguageClass: true, langAlias: { react: "jsx" }, themes: { light: "github-light", dark: "github-dark" }, langs: shikiLanguages, lazy: true, fallbackLanguage: "text" } as const;
 
 type ArticleFrontmatter = { title: string; date: string; description?: string; publishedAt?: string; updatedAt?: string };
 type CompiledArticle = {
@@ -51,9 +53,15 @@ const privateArticleCache = new Map<string, Promise<CompiledArticle>>();
 const maxPrivateArticles = 8;
 const maxCachedSourceBytes = 256 * 1024;
 
+function ArticlePre({ children, ...props }: { children?: ReactNode }) {
+  const classes = isValidElement<{ className?: string }>(children) ? children.props.className : "";
+  const language = classes?.match(/(?:^|\s)language-(html|jsx|tsx|react)(?:\s|$)/)?.[1];
+  return <><pre {...props}>{children}</pre>{language && <CodePreview language={language} />}</>;
+}
+
 async function compileArticle(source: string, isPrivate = false): Promise<CompiledArticle> {
   const tableOfContents = getTableOfContents(source);
-  const { content, frontmatter } = await compileMDX<ArticleFrontmatter>({ components: { Diagram: PostDiagram, Callout: PostCallout, Bookmark: PostBookmark, Gallery: PostGallery, PostCarousel, PostImage, img: PostImage, Columns: PostColumns, Column: PostColumn, ...(isPrivate ? { code: PrivatePostCode } : {}) }, source, options: { mdxOptions: { remarkPlugins: [remarkGfm, remarkPostImages], rehypePlugins: isPrivate ? [rehypeHeadingIds(tableOfContents)] : [[rehypeShiki, shikiOptions], rehypeHeadingIds(tableOfContents)] }, parseFrontmatter: true } });
+  const { content, frontmatter } = await compileMDX<ArticleFrontmatter>({ components: { pre: ArticlePre, Diagram: PostDiagram, Callout: PostCallout, Bookmark: PostBookmark, Gallery: PostGallery, PostCarousel, PostImage, img: PostImage, Columns: PostColumns, Column: PostColumn, ...(isPrivate ? { code: PrivatePostCode } : {}) }, source, options: { mdxOptions: { remarkPlugins: [remarkGfm, remarkPostImages], rehypePlugins: isPrivate ? [rehypeHeadingIds(tableOfContents)] : [[rehypeShiki, shikiOptions], rehypeHeadingIds(tableOfContents)] }, parseFrontmatter: true } });
   return { content, frontmatter, tableOfContents };
 }
 
@@ -76,10 +84,6 @@ function compilePrivateArticle(source: string): Promise<CompiledArticle> {
   return pending;
 }
 
-function postDescription(source: string, data: Record<string, unknown>) {
-  if (typeof data.description === "string" && data.description.trim()) return postExcerpt(data.description) ?? "";
-  return postExcerpt(matter(source).content) ?? "";
-}
 
 /**
  * Older saves can contain editor JSON while their MDX projection is empty.
@@ -101,8 +105,8 @@ export async function PostArticle({ id, source }: { id: string; source: string }
   const renderSource = restoreBookmarks(restoreCallouts(sourceWithEditorFallback(source, blocks), blocks), blocks);
   const { content, frontmatter, tableOfContents } = await (data.private === true ? compilePrivateArticle(renderSource) : compileArticle(renderSource));
   const post = (await getCachedPosts(true)).find((item) => item.id === id);
-  const description = postDescription(source, data) || `${frontmatter.title}에 관한 글입니다.`;
-  const canonicalUrl = absoluteUrl(`/posts/${id}`);
+  const description = seoDescription(matter(source).content, data.description) || `${frontmatter.title}에 관한 글입니다.`;
+  const canonicalUrl = absoluteUrl(`/posts/${canonicalPostId(id)}`);
   const publishedAt = postPublishedAtValue(frontmatter.publishedAt ?? frontmatter.date);
   const updatedAt = postPublishedAtValue(frontmatter.updatedAt) ?? publishedAt;
   const schemaKeywords = [post?.category, post?.series].filter((value): value is string => Boolean(value));

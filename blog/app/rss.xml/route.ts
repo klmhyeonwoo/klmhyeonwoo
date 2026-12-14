@@ -1,7 +1,8 @@
 import { getPosts } from "@/lib/posts";
 import { absoluteUrl } from "@/lib/site-url";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
+export const revalidate = false;
 
 function escapeXml(value: string) {
   return value

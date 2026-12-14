@@ -1,0 +1,105 @@
+---
+title: "Promise를 먼저 생성하고 원하는 시점에 끝내는 방법"
+date: 2026-12-14
+publishedAt: "2026-12-14T06:52:54.327Z"
+updatedAt: "2026-12-14T06:52:54.328Z"
+description: ""
+category: "category-9606d629"
+series: "-"
+private: false
+---
+
+` Promise.withResolvers() `는새 ` Promise `와 그 ` Promise `를 성공 또는 실패로 완료할 함수들을 함께 반환한다.
+
+```javascript
+const { promise, resolve, reject } = Promise.withResolvers();
+```
+
+여기서 ` promise `는 결과를 기다리는 대상이고, ` resolve(value) `와 ` reject(error) `는 기다림을 끝내는 함수이다. 일반 ` new Promise() `와 ` Promise `의 동작 방식은 같다. 여기서 다른 점은 완료 함수가 만들어지는 위치라고 볼 수 있다.
+
+## 왜 이런 함수가 필요했을까?
+
+우리가 흔히 알고있는 ` Promise `는 생성할 때 완료 조건도 함께 정한다.
+
+```text
+const promise = new Promise((resolve, reject) => {
+	fetch(“/api/data”)
+		.then(resolve)
+		.catch(reject)
+});
+```
+
+이처럼 요청을 시작하는 코드와 결과를 처리하는 코드가 근접하게 위치한다면 간결한 것을 확인할 수 있다. 하지만 완료조건이 ` Promise `를 만든 뒤 발생하는 경우도 있다. 예를 들어 버튼 클릭, 웹소켓 메세지, 스트림 데이터처럼 다른 이벤트가 나중에 결과를 알려주는 상황인 경우, 이때는 완료 함수를 ` Promise ` 바깥에서도 호출할 수 있어야한다. 그래서 이를 위해 이전에는 외부 스코프에 변수를 만들어 직접 저장을 하는 방식으로 사용했다.
+
+```text
+let resolvePromise;
+
+const promise = new Promise((resolve) => {
+	resolvePromise = resolve;
+});
+
+// 다른 코드가 나중에 호출하는 꼴
+resolvePromise(“완료“);
+```
+
+` Promise.withResolvers() `는 이 패턴을 짧게 표현한다.
+
+```text
+const { promise, resolve } = Promise.withResolvers();
+
+// 다른 코드가 나중에 호출하는 꼴, 외부 스코프에 직접 변수를 하는 꼴과 비슷함
+resolve(“완료”);
+```
+
+## 실제로 사용해보기
+
+아래는 React 기반의 컴포넌트에서 “기다리기” 버튼을 클릭하면 ` Promise `를 생성하고, 완료나 실패 버튼을 통해 ` Promise `의 기다림 상태를 끝낼 수 있다.
+
+```javascript
+import { useRef, useState } from ‘react’;
+
+export default function ExampleComponent() {
+	const pendingRef = useRef(null);
+	const [message, setMessage] = useState(“아직 기다리는 작업이 없다“);
+
+	async function startWaiting() {
+		if (pendingRef.current) return;
+		
+		const deferred = Promise.withResolvers();
+		pendingRef.current = deferred;
+		setMessage(“결과를 기다리는 중입니다..”);
+
+		try {
+			const result = await deferred.promise;
+			setMessage(`성공: ${result}`);
+		} catch (error) {
+			setMessage(`실패: ${error.message}`);
+		} finally {
+			pendingRef.current = null;
+		}
+	}
+
+	return (
+		<Fragment>
+			<p> {message} </p>
+			<button onClick={startWaiting}> 대기 </button>
+			<button onClick={() => pendingRef.current?.resolve(“작업 성공“)> 완료 </button>
+			<button onClick={() => pendingRef.current?.reject(new Error(“작업 실패”))}> 실패 </button>
+		</Fragment>
+	)
+}
+```
+
+위 코드 예제를 확인해보면`  pendingRef `에는 현재 기다리는 ` Promise `와 완료 함수가 들어있다. 화면에 표시할 문구는 상태 값으로 별도로 관리하며 렌더링할 필요가 없는 대기 객체는 ref 객체로 보관한다. 이때 실행 순서는 아래와 같다.
+
+1. 대기 버튼을 누르면 ` Promise.withResolvers() `가 ` Promise `와 완료 함수를 만든다.
+2. ` await deferred.promise `에서 결과가 정해질 때까지 기다린다.
+3. 완료를 누르면`  resolve() `가 호출되고 try가 이어진다.
+4. 실패를 누르면 ` reject() `가 호출되고 catch가 실행된다.
+5. finally에서 현재 대기 객체를 비워 다음 작업을 받을 준비를 한다.
+
+## 글을 마치며
+
+보통 ` Promise.withResolvers() `가 사용되는 곳은 버튼이나 키보드 이벤트가 올 때까지 기다리는 경우, 이벤트 리스너와 ` Promise `의 완료지점을 분리하고 싶은 경우, 스트림이나 큐처럼 여러 번 새 대기 상태를 만들어야하는 경우에 사용된다. 반면 Promise를 생성하는 곳에서 바로 비동기 작업을 시작하는 경우에는 번거로운 함수 사용 케이스가 될 수 있다.
+
+` Promise `는 한 번 완료되면 상태가 바뀌지 않는다. 여러 번의 이벤트를 기다려야 한다면 이벤트마다 새 ` Promise `를 만들어야 한다. 또 ` Promise.withResolvers() `의 반환값 자체는 ` Promise `가 아니므로, 기다릴 때는 반환 객체의 ` promise `를 사용해야한다. 상황에 맞게 사용을 하면된다. 완료 조건을 ` Promise `를 만드는 자리에서 정할 수 있다면 일반 ` new Promise() `를 사용하는 것이, 다른 코드가 나중에 완료시켜야하는 조건이 있다면 ` Promise.withResolvers() `도 좋은 선택지가 될 수 있을 것이다.

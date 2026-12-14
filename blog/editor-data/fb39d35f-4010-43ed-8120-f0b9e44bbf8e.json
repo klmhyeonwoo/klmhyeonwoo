@@ -1,0 +1,737 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "4Qjq3tvu504t",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise.withResolvers()"
+            },
+            {
+              "type": "text",
+              "text": "는새 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "와 그 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "를 성공 또는 실패로 완료할 함수들을 함께 반환한다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "ZQtfn3jzy_vM",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "const { promise, resolve, reject } = Promise.withResolvers();"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "MvnrkmXg-m0B",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "여기서 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "promise"
+            },
+            {
+              "type": "text",
+              "text": "는 결과를 기다리는 대상이고, "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "resolve(value)"
+            },
+            {
+              "type": "text",
+              "text": "와 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "reject(error)"
+            },
+            {
+              "type": "text",
+              "text": "는 기다림을 끝내는 함수이다. 일반 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "new Promise()"
+            },
+            {
+              "type": "text",
+              "text": "와 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "의 동작 방식은 같다. 여기서 다른 점은 완료 함수가 만들어지는 위치라고 볼 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "T9zj568obr60",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "왜 이런 함수가 필요했을까?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "0FEaB1UJg2Je",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "우리가 흔히 알고있는 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "는 생성할 때 완료 조건도 함께 정한다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "75qu_kt_5EVp",
+            "language": "text"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "const promise = new Promise((resolve, reject) => {\n\tfetch(“/api/data”)\n\t\t.then(resolve)\n\t\t.catch(reject)\n});"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "a1g57FAS7r6I",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "이처럼 요청을 시작하는 코드와 결과를 처리하는 코드가 근접하게 위치한다면 간결한 것을 확인할 수 있다. 하지만 완료조건이 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "를 만든 뒤 발생하는 경우도 있다. 예를 들어 버튼 클릭, 웹소켓 메세지, 스트림 데이터처럼 다른 이벤트가 나중에 결과를 알려주는 상황인 경우, 이때는 완료 함수를 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": " 바깥에서도 호출할 수 있어야한다. 그래서 이를 위해 이전에는 외부 스코프에 변수를 만들어 직접 저장을 하는 방식으로 사용했다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "IqVPloyoPzmp",
+            "language": "text"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "let resolvePromise;\n\nconst promise = new Promise((resolve) => {\n\tresolvePromise = resolve;\n});\n\n// 다른 코드가 나중에 호출하는 꼴\nresolvePromise(“완료“);"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "msQHlVSgVuvT",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise.withResolvers()"
+            },
+            {
+              "type": "text",
+              "text": "는 이 패턴을 짧게 표현한다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "ZoxmHAZ4dskq",
+            "language": "text"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "const { promise, resolve } = Promise.withResolvers();\n\n// 다른 코드가 나중에 호출하는 꼴, 외부 스코프에 직접 변수를 하는 꼴과 비슷함\nresolve(“완료”);"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "Qswsw2mcJT7U",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "실제로 사용해보기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "CmA_ZhFsPUfi",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "아래는 React 기반의 컴포넌트에서 “기다리기” 버튼을 클릭하면 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "를 생성하고, 완료나 실패 버튼을 통해 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "의 기다림 상태를 끝낼 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "MhklLx5Tz6P6",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "import { useRef, useState } from ‘react’;\n\nexport default function ExampleComponent() {\n\tconst pendingRef = useRef(null);\n\tconst [message, setMessage] = useState(“아직 기다리는 작업이 없다“);\n\n\tasync function startWaiting() {\n\t\tif (pendingRef.current) return;\n\t\t\n\t\tconst deferred = Promise.withResolvers();\n\t\tpendingRef.current = deferred;\n\t\tsetMessage(“결과를 기다리는 중입니다..”);\n\n\t\ttry {\n\t\t\tconst result = await deferred.promise;\n\t\t\tsetMessage(`성공: ${result}`);\n\t\t} catch (error) {\n\t\t\tsetMessage(`실패: ${error.message}`);\n\t\t} finally {\n\t\t\tpendingRef.current = null;\n\t\t}\n\t}\n\n\treturn (\n\t\t<Fragment>\n\t\t\t<p> {message} </p>\n\t\t\t<button onClick={startWaiting}> 대기 </button>\n\t\t\t<button onClick={() => pendingRef.current?.resolve(“작업 성공“)> 완료 </button>\n\t\t\t<button onClick={() => pendingRef.current?.reject(new Error(“작업 실패”))}> 실패 </button>\n\t\t</Fragment>\n\t)\n}"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "SGv_BtcB45h9",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "위 코드 예제를 확인해보면"
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": " pendingRef"
+            },
+            {
+              "type": "text",
+              "text": "에는 현재 기다리는 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "와 완료 함수가 들어있다. 화면에 표시할 문구는 상태 값으로 별도로 관리하며 렌더링할 필요가 없는 대기 객체는 ref 객체로 보관한다. 이때 실행 순서는 아래와 같다."
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "attrs": {
+            "id": "Nldk_iHeWFNO",
+            "start": 1,
+            "type": null
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "bqD-ReKZ4bAp"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "XXJwLMoDLlIA",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "대기 버튼을 누르면 "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ],
+                      "text": "Promise.withResolvers()"
+                    },
+                    {
+                      "type": "text",
+                      "text": "가 "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ],
+                      "text": "Promise"
+                    },
+                    {
+                      "type": "text",
+                      "text": "와 완료 함수를 만든다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "TOakDRm8kyZH"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "whApZrJ8u_8J",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ],
+                      "text": "await deferred.promise"
+                    },
+                    {
+                      "type": "text",
+                      "text": "에서 결과가 정해질 때까지 기다린다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "LyMdax-l2h2e"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "tO4izXto8lAy",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "완료를 누르면"
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ],
+                      "text": " resolve()"
+                    },
+                    {
+                      "type": "text",
+                      "text": "가 호출되고 try가 이어진다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "GUh77LCVj1Fq"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "Q7gRAsoLrjaQ",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "실패를 누르면 "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ],
+                      "text": "reject()"
+                    },
+                    {
+                      "type": "text",
+                      "text": "가 호출되고 catch가 실행된다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "uTfm7lKtv3oY"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "a9w0h17Ek3v3",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "finally에서 현재 대기 객체를 비워 다음 작업을 받을 준비를 한다."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "gb2EhoVpWqOB",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "글을 마치며"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "KbiHJ7HbtWt6",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "보통 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise.withResolvers()"
+            },
+            {
+              "type": "text",
+              "text": "가 사용되는 곳은 버튼이나 키보드 이벤트가 올 때까지 기다리는 경우, 이벤트 리스너와 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "의 완료지점을 분리하고 싶은 경우, 스트림이나 큐처럼 여러 번 새 대기 상태를 만들어야하는 경우에 사용된다. 반면 Promise를 생성하는 곳에서 바로 비동기 작업을 시작하는 경우에는 번거로운 함수 사용 케이스가 될 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "k1KdVjHd9bE_",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "는 한 번 완료되면 상태가 바뀌지 않는다. 여러 번의 이벤트를 기다려야 한다면 이벤트마다 새 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "를 만들어야 한다. 또 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise.withResolvers()"
+            },
+            {
+              "type": "text",
+              "text": "의 반환값 자체는 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "가 아니므로, 기다릴 때는 반환 객체의 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "promise"
+            },
+            {
+              "type": "text",
+              "text": "를 사용해야한다. 상황에 맞게 사용을 하면된다. 완료 조건을 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise"
+            },
+            {
+              "type": "text",
+              "text": "를 만드는 자리에서 정할 수 있다면 일반 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "new Promise()"
+            },
+            {
+              "type": "text",
+              "text": "를 사용하는 것이, 다른 코드가 나중에 완료시켜야하는 조건이 있다면 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ],
+              "text": "Promise.withResolvers()"
+            },
+            {
+              "type": "text",
+              "text": "도 좋은 선택지가 될 수 있을 것이다."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

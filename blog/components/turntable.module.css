@@ -1,0 +1,16 @@
+.scene { display: block; width: 100%; height: auto; overflow: visible; }
+.spin { animation: rotation 1.8s linear infinite paused; }
+.scene[data-playing=true] .spin { animation-play-state: running; }
+@keyframes rotation { to { transform: rotate(360deg); } }
+.led { fill: #a64423; transition: fill .2s; }
+.scene[data-playing=true] .led { fill: #ffdd83; filter: drop-shadow(0 0 6px #ff4200) drop-shadow(0 0 10px #ff7711); }
+.arm { transform: rotate(0); transition: transform .7s .24s cubic-bezier(.45,0,.2,1); }
+.scene[data-playing=true] .arm { transform: rotate(var(--angle,24deg)); transition-delay: 0s; }
+.needle { transform: translate(-4px,-9px); transition: transform .24s; }
+.shadow { transform: translate(9px,14px); transition: transform .24s; }
+.scene[data-playing=true] .needle { transform: translate(0,0); transition-delay: .68s; }
+.scene[data-playing=true] .shadow { transform: translate(4px,6px); transition-delay: .68s; }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  .scene .arm, .scene .needle, .scene .shadow, .scene .led { transition: none; }
+}

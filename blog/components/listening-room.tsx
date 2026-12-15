@@ -1,35 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Disc3, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { maxTracks, parseListening, periods, sourceFor, type Cycle, type ListeningSettings, type Track } from "@/lib/listening";
 import { useAdminSession } from "./admin-session";
 import { useToast } from "./toast-provider";
 import { published, usePick } from "./listening-card";
-import { ListeningPlayer } from "./listening-player";
+import { ListeningPlayer, useListeningPlayback } from "./listening-player";
 import s from "./listening.module.css";
 
 const schedule = { daily: "매일", weekly: "매주 월요일", monthly: "매월 1일" };
 
 function Playlist({ settings }: { settings: ListeningSettings }) {
   const pick = usePick(settings);
-  const [choice, select] = useState<number | null>(null);
-  const active = choice ?? pick;
+  const playback = useListeningPlayback();
   const { tracks, cycle } = settings;
-  return <>
-    {active !== null && <ListeningPlayer key={active} track={tracks[active]} index={active} />}
+  const active = playback.tracks === tracks ? playback.index : pick;
+  useEffect(() => { if (active !== null) playback.ensureQueue(tracks, active); }, [active, playback.ensureQueue, tracks]);
+  return <div className={s.console}>
+    {active !== null ? <ListeningPlayer key={active} track={tracks[active]} index={active} /> : <div aria-hidden="true" />}
     <section className={s.queue} aria-label="선곡 목록">
       <div className={s.line}><h2>선곡 목록 <small>{tracks.length}</small></h2>
         <small>{schedule[cycle]} 0시 추천 변경 (KST)</small></div>
-      {tracks.map((track, index) => <button type="button" key={index} aria-pressed={active === index}
-        onClick={() => select(index)} className={s.row}>
-        {active === index ? <Disc3 size={20} /> : <span>{String(index + 1).padStart(2, "0")}</span>}
-        <span className={s.details}><strong>{track.title}</strong><small>{track.artist || "아티스트 미상"}{track.sample && " · 샘플"}</small></span>
-        {pick === index && <span className={s.badge}>{periods[cycle]}의 추천</span>}
-        <small>{({ audio: "오디오", video: "YouTube", playlist: "재생목록" })[sourceFor(track.url)!.type]}</small>
-      </button>)}
+      <div className={s.trackList}>
+        {tracks.map((track, index) => {
+          const source = sourceFor(track.url)!;
+          const selected = active === index;
+          const playing = selected && playback.status === "playing";
+          return <button type="button" key={index} aria-pressed={selected} className={s.row}
+            onClick={() => {
+              if (selected) return playing ? playback.pause() : playback.play();
+              playback.selectTrack(tracks, index, true);
+            }}>
+            {playing ? <span className={s.meter} aria-label="재생 중"><i/><i/><i/><i/></span> : <span className={s.trackNo}>{String(index + 1).padStart(2, "0")}</span>}
+            <span className={s.album} aria-hidden="true">
+              <Disc3 size={24}/>
+              {source.type === "video" && <img loading="lazy" src={`https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`} alt="" referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true; }} />}
+            </span>
+            <span className={s.details}><strong>{track.title}</strong><small>{track.artist || "아티스트 미상"}{track.sample && " · 샘플"}
+              {pick === index && <span className={s.badge}>{periods[cycle]}의 추천</span>}</small></span>
+          </button>;
+        })}
+      </div>
     </section>
-  </>;
+  </div>;
 }
 
 function Editor({ initial, preview, close, saved }: {

@@ -2,7 +2,7 @@
 title: "Promise를 먼저 생성하고 원하는 시점에 끝내는 방법"
 date: 2026-12-14
 publishedAt: "2026-12-14T06:52:54.327Z"
-updatedAt: "2026-12-15T01:40:15.206Z"
+updatedAt: "2026-12-15T01:48:12.278Z"
 description: ""
 category: "category-9606d629"
 series: "-"
@@ -56,37 +56,41 @@ resolve(“완료”);
 아래는 React 기반의 컴포넌트에서 “기다리기” 버튼을 클릭하면 ` Promise `를 생성하고, 완료나 실패 버튼을 통해 ` Promise `의 기다림 상태를 끝낼 수 있다.
 
 ```tsx
-import { useRef, useState } from ‘react’;
+import { Fragment, useRef, useState } from 'react';
 
 export default function ExampleComponent() {
-	const pendingRef = useRef(null);
-	const [message, setMessage] = useState(“아직 기다리는 작업이 없다“);
+  const pendingRef = useRef(null);
+  const [message, setMessage] = useState("아직 기다리는 작업이 없다");
 
-	async function startWaiting() {
-		if (pendingRef.current) return;
-		
-		const deferred = Promise.withResolvers();
-		pendingRef.current = deferred;
-		setMessage(“결과를 기다리는 중입니다..”);
+  async function startWaiting() {
+    if (pendingRef.current) return;
 
-		try {
-			const result = await deferred.promise;
-			setMessage(`성공: ${result}`);
-		} catch (error) {
-			setMessage(`실패: ${error.message}`);
-		} finally {
-			pendingRef.current = null;
-		}
-	}
+    const deferred = Promise.withResolvers();
+    pendingRef.current = deferred;
+    setMessage("결과를 기다리는 중입니다..");
 
-	return (
-		<Fragment>
-			<p> {message} </p>
-			<button onClick={startWaiting}> 대기 </button>
-			<button onClick={() => pendingRef.current?.resolve(“작업 성공“)> 완료 </button>
-			<button onClick={() => pendingRef.current?.reject(new Error(“작업 실패”))}> 실패 </button>
-		</Fragment>
-	)
+    try {
+      const result = await deferred.promise;
+      setMessage(`성공: ${result}`);
+    } catch (error) {
+      setMessage(`실패: ${error.message}`);
+    } finally {
+      pendingRef.current = null;
+    }
+  }
+
+  return (
+    <Fragment>
+      <p>{message}</p>
+      <button onClick={startWaiting}>대기</button>
+      <button onClick={() => pendingRef.current?.resolve("작업 성공")}>
+        완료
+      </button>
+      <button onClick={() => pendingRef.current?.reject(new Error("작업 실패"))}>
+        실패
+      </button>
+    </Fragment>
+  );
 }
 ```
 

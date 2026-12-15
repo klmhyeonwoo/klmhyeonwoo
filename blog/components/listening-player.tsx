@@ -3,9 +3,10 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { sourceFor, type Source, type Track } from "@/lib/listening";
+import { Turntable } from "./turntable";
 import s from "./listening.module.css";
 
-type YouTubeController = { destroy(): void; playVideo(): void; pauseVideo(): void };
+type YouTubeController = { destroy(): void; playVideo(): void; pauseVideo(): void; getCurrentTime(): number; getDuration(): number };
 type YouTubeAPI = {
   Player: new (element: HTMLElement, options: {
     width: string; height: string; videoId?: string;
@@ -43,7 +44,7 @@ type Playback = {
   autoPlay: boolean; setAutoPlay(value: boolean): void;
   ensureQueue(tracks: Track[], index: number): void;
   selectTrack(tracks: Track[], index: number, start?: boolean): void;
-  play(): void; pause(): void; previous(): void; next(): void;
+  progress(): number; play(): void; pause(): void; previous(): void; next(): void;
 };
 const PlaybackContext = createContext<Playback | null>(null);
 export function useListeningPlayback() {
@@ -179,10 +180,18 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
     if (source?.type === "audio" && pendingPlay.current) play();
   }, [mediaKey, source, play]);
 
+  // Read from the live media clock without re-rendering the queue on each tick.
+  const progress = useCallback(() => {
+    const audio = audioRef.current;
+    const video = youtubeRef.current;
+    const length = audio?.duration ?? video?.getDuration() ?? 0;
+    const position = audio?.currentTime ?? video?.getCurrentTime() ?? 0;
+    return length > 0 && Number.isFinite(position) ? Math.max(0, Math.min(1, position / length)) : 0;
+  }, []);
   const value = useMemo<Playback>(() => ({ tracks, index, track, status, autoPlay, setAutoPlay,
-    ensureQueue, selectTrack, play, pause,
+    ensureQueue, selectTrack, play, pause, progress,
     previous: () => goTo(index - 1), next: () => goTo(index + 1),
-  }), [tracks, index, track, status, autoPlay, setAutoPlay, ensureQueue, selectTrack, play, pause, goTo]);
+  }), [tracks, index, track, status, autoPlay, setAutoPlay, ensureQueue, selectTrack, play, pause, progress, goTo]);
   return <PlaybackContext.Provider value={value}>
     {children}
     {track && source && <>
@@ -219,35 +228,27 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
 
 export function ListeningPlayer({ track, index }: { track: Track; index: number }) {
   const playback = useListeningPlayback();
-  const [failedCover, setFailedCover] = useState<string | null>(null);
   const source = sourceFor(track.url);
   if (!source) return null;
   const cover = source.type === "video" ? `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg` : null;
-  const visibleCover = cover && failedCover !== cover ? cover : null;
-  const isCurrent = playback.track?.url === track.url;
-  const status = isCurrent ? playback.status : "ready";
+  const status = playback.index === index && playback.track === track ? playback.status : "ready";
+  const playing = status === "playing";
+  const number = String(index + 1).padStart(2, "0");
   return <section className={s.player} aria-label="음악 플레이어">
-    <div className={s.deck} data-playing={status === "playing"} aria-hidden="true">
-      <div className={`${s.disc}${visibleCover ? ` ${s.discWithCover}` : ""}`}>{visibleCover ? <img className={s.discCover} src={visibleCover} alt="" referrerPolicy="no-referrer" onError={() => setFailedCover(visibleCover)} /> : <span>wavy</span>}</div>
-      <div className={s.arm} />
-      <span className={s.rpm}>33 ⅓ RPM</span>
-    </div>
+    <button className={s.deck} type="button" onClick={playing ? playback.pause : playback.play}
+      aria-label={playing ? "턴테이블 일시 정지" : "턴테이블 재생"}>
+      <Turntable playing={playing} cover={cover} number={number} progress={playback.progress} />
+    </button>
     <div className={s.info}>
-      <div className={s.line}>
-        <span className={s.kicker}>TRACK {String(index + 1).padStart(2, "0")} {track.sample && "· 샘플"}</span>
-        <span className={s.badge} role="status">{status === "playing" ? "재생 중" : status === "failed" ? "재생 오류" : "재생 대기"}</span>
+      <div className={s.trackText}>
+        <span className={s.trackStatus} data-playing={playing} role="status">TRACK {number} · {playing ? "재생 중" : status === "failed" ? "재생 오류" : "재생 대기"}</span>
+        <h2>{track.title}</h2>
+        <p>{track.artist || "아티스트 미상"}</p>
       </div>
-      <h2>{track.title}</h2>
-      {track.artist && <p>{track.artist}</p>}
-      <div className={s.inlinePlayback}>
-        <button type="button" aria-label={status === "playing" ? "일시 정지" : "재생"} onClick={() => status === "playing" ? playback.pause() : playback.play()}>
-          {status === "playing" ? <Pause size={17} /> : <Play size={17} />}{status === "playing" ? "일시 정지" : "재생"}
-        </button>
-      </div>
-      {status === "failed" && <p role="alert">재생할 수 없어요. 원본 링크에서 확인해 주세요.</p>}
-      <a className={s.external} href={track.url} target="_blank" rel="noopener noreferrer">
-        {source.type === "audio" ? "오디오 원본" : "YouTube에서 열기"}<ArrowUpRight size={14} />
-      </a>
+      <button type="button" className={s.playDisc} aria-label={playing ? "일시 정지" : "재생"} onClick={playing ? playback.pause : playback.play}>
+        {playing ? <Pause size={20} fill="currentColor"/> : <Play size={20} fill="currentColor"/>}
+      </button>
     </div>
+    {status === "failed" && <a className={s.external} href={track.url} target="_blank" rel="noopener noreferrer">재생할 수 없어요. 원본에서 듣기 <ArrowUpRight size={14} /></a>}
   </section>;
 }

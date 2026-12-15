@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { sourceFor, type Source, type Track } from "@/lib/listening";
 import { Turntable } from "./turntable";
 import s from "./listening.module.css";
@@ -103,10 +104,85 @@ function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
+function NowPlaying({ track, status, stop, children }: {
+  track: Track; status: Status; stop(): void; children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const island = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  // Center in the viewport if possible. Leave both logo and navigation clickable
+  // even when the signed-in menu, fonts or viewport dimensions change.
+  useLayoutEffect(() => {
+    setExpanded(false);
+    const node = island.current!;
+    const logo = document.querySelector(".shared-logo");
+    const actions = document.querySelector(".header-actions");
+    function position() {
+      const center = document.documentElement.clientWidth / 2;
+      const min = (logo?.getBoundingClientRect().right ?? 0) + 8;
+      const max = (actions?.getBoundingClientRect().left ?? center * 2) - 8;
+      const below = max - min < 54;
+      const width = below ? 128 : Math.min(146, max - min);
+      const x = below ? center : Math.max(min + width / 2, Math.min(center, max - width / 2));
+      node.style.setProperty("--pill-width", width + "px");
+      node.style.setProperty("--pill-x", x + "px");
+      node.dataset.compact = String(width < 100);
+      node.dataset.below = String(below);
+    }
+    position();
+    const observer = new ResizeObserver(position);
+    for (const element of [logo, actions, document.documentElement]) if (element) observer.observe(element);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    function outside(event: Event) {
+      if (!(event.target instanceof Node) || !island.current?.contains(event.target)) setExpanded(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setExpanded(false);
+      toggle.current?.focus({ preventScroll: true });
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    window.addEventListener("blur", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("blur", outside);
+    };
+  }, [expanded]);
+
+  const action = expanded ? "접기" : "펼치기";
+  return <div ref={island} className={s.island} data-expanded={expanded} data-playing={status === "playing"}>
+    <button ref={toggle} type="button" className={s.summary} aria-expanded={expanded} aria-controls="now-playing-controls"
+      aria-label={`${track.title} · 플레이어 ${action}`} title={track.title} onClick={() => setExpanded(!expanded)}>
+      <span className={s.miniDisc} aria-hidden="true" />
+      <strong>{track.title}</strong>
+      <span aria-hidden="true" className={s.meter}><i/><i/><i/><i/></span>
+    </button>
+    <div id="now-playing-controls" className={s.drawer} inert={!expanded}>
+      <div>
+        <div className={s.artist}><span>{track.artist || "아티스트 미상"}</span>
+          <button type="button" aria-label="재생 종료 및 플레이어 닫기" onClick={stop}><X size={15}/></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  </div>;
+}
+
 export function ListeningPlaybackProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>(null);
   const [status, setStatus] = useState<Status>("ready");
   const [autoPlay, setAutoPlayState] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -132,6 +208,7 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
     setStatus("ready");
     setTime(0);
     setDuration(0);
+    setVisible(start);
     pendingPlay.current = start;
     setSession({ tracks: items, index: selected });
   }, []);
@@ -140,6 +217,7 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
   }, [tracks, selectTrack]);
   const play = useCallback(() => {
     if (!source) return;
+    setVisible(true);
     pendingPlay.current = false;
     if (source.type === "audio") {
       const audio = audioRef.current;
@@ -159,6 +237,12 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
     youtubeRef.current?.pauseVideo();
     setStatus("ready");
   }, []);
+  const stop = () => {
+    pause();
+    youtubeRef.current = null;
+    if (audioRef.current) audioRef.current.currentTime = 0;
+    setVisible(false);
+  };
   const goTo = useCallback((selected: number) => {
     if (!session || selected < 0 || selected >= session.tracks.length) return;
     selectTrack(session.tracks, selected, true);
@@ -195,12 +279,12 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
   return <PlaybackContext.Provider value={value}>
     {children}
     {track && source && <>
-      <div className={`${s.playerSpacer} ${source.type === "audio" ? s.audioSpacer : s.youtubeSpacer}`} aria-hidden="true" />
-      <aside className={`${s.persistentPlayer} ${source.type === "audio" ? s.persistentAudio : s.persistentYouTube}`} aria-label="재생 중인 음악">
-        {source.type === "audio" ? <div className={s.persistentArtwork} aria-hidden="true"><div className={s.persistentDisc}>wavy</div></div> :
-          <YouTube key={mediaKey} source={source} ready={ready} update={setStatus} ended={ended} failed={fail} />}
-        <div className={s.persistentInfo}>
-          <div className={s.persistentMeta}><strong>{track.title}</strong><span>{track.artist || "아티스트 미상"}</span></div>
+      {visible && <aside aria-label="재생 중인 음악">
+        {source.type !== "audio" && <>
+          <div className={s.youtubeSpacer} aria-hidden="true" />
+          <YouTube key={mediaKey} source={source} ready={ready} update={setStatus} ended={ended} failed={fail} />
+        </>}
+        <NowPlaying track={track} status={status} stop={stop}>
           <div className={s.persistentControls}>
             <button type="button" aria-label="이전 곡" disabled={index <= 0} onClick={() => value.previous()}><SkipBack size={18} /></button>
             <button type="button" className={s.persistentPlay} aria-label={status === "playing" ? "일시 정지" : "재생"} onClick={() => status === "playing" ? pause() : play()}>
@@ -217,11 +301,11 @@ export function ListeningPlaybackProvider({ children }: { children: ReactNode })
             <span>{formatTime(duration)}</span>
           </div>}
           {status === "failed" && <span className={s.playerError} role="status">재생할 수 없어요</span>}
-        </div>
-        {source.type === "audio" && <audio key={mediaKey} ref={audioRef} src={track.url} preload="metadata" className={s.audioSource}
+        </NowPlaying>
+      </aside>}
+      {source.type === "audio" && <audio key={mediaKey} ref={audioRef} src={track.url} preload="metadata"
           onPlaying={() => setStatus("playing")} onPause={() => setStatus("ready")} onEnded={ended} onError={fail}
           onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)} onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)} />}
-      </aside>
     </>}
   </PlaybackContext.Provider>;
 }

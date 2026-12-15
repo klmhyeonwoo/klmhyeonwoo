@@ -5,6 +5,7 @@ import "./globals.css";
 import "./image-containment.css";
 import "@/components/editor-interactions.css";
 import { ToastProvider } from "@/components/toast-provider";
+import { ListeningPlaybackProvider } from "@/components/listening-player";
 import { AdminSessionProvider } from "@/components/admin-session";
 import { CursorEffect } from "@/components/cursor-effect";
 import { SystemThemeSync } from "@/components/theme-toggle";
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: systemThemeScript }} /></head>
-      <body><SystemThemeSync /><CursorEffect /><ToastProvider><AdminSessionProvider>{children}</AdminSessionProvider></ToastProvider><Analytics /></body>
+      <body><SystemThemeSync /><CursorEffect /><ToastProvider><AdminSessionProvider><ListeningPlaybackProvider>{children}</ListeningPlaybackProvider></AdminSessionProvider></ToastProvider><Analytics /></body>
     </html>
   );
 }

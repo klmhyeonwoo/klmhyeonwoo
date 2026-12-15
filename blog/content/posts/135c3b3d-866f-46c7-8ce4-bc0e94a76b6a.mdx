@@ -1,0 +1,107 @@
+---
+title: "Promise.try()로 동기 · 비동기 오류를 한번에 다루기"
+date: 2026-12-15
+publishedAt: "2026-12-15T01:39:18.285Z"
+updatedAt: "2026-12-15T01:39:18.286Z"
+description: ""
+category: "category-1f4a4fd0"
+private: false
+---
+
+같은 함수가 어떤 경우에는 값을 바로 반환하고, 어떤 경우에는 Promise를 반환한다고 해보자. 또 함수 안에서 오류가 즉시 발생할 수도 있다. 이 결과들을 하나의 ` Promise ` 흐름으로 다루고 싶은 경우에는 ` Promise.try() `가 유용하다.
+
+` Promise.try() `는 함수를 호출한 뒤, 반환값이나 오류를 ` Promise `로 감싼다. 함수가 값을 반환하면 성공한 ` Promise `가 되고, 동기적으로 오류를 던지면 실패한 ` Promise `가 된다. 함수가 ` Promise `를 반환하면 그 결과를 이어서 처리할 수 있다.
+
+## 우리가 흔히 사용하는 Promise.resolve()
+
+아래 코드를 확인해보자, ` loadData() ` 라는 함수가 동기적으로 오류를 던지는 함수이다. 그래서 이 오류는 ` Promise `의거부 상태가 아니라, 일반적인 동기 오류로 바로 발생한다.
+
+```javascript
+function loadData() {
+	throw new Error(“동기오류“);
+}
+
+try {
+	Promise.resolve(loadData());
+} catch(error) {
+	console.log(“일반적인 try, catch에서 잡힘:“, error.message);
+}
+```
+
+반면 ` Promise.try() ` 에서는 실행 결과가 아니라 함수 자체를 전달하게 된다.
+
+```javascript
+Promise.try(loadData)
+	.catch((error) => {
+		console.log(“Promise의 catch에서 잡힘:“, error.message);
+	});
+```
+
+이제 ` loadData() `의 호출은 ` Promise.try() `가 맡는다. 함수가 동기적으로 오류를 던지면 그 오류를 ` Promise `의 거부로 바꾸므로 ` .catch() `에서 처리할 수 있다
+
+```text
+Promise.resolve(loadData()); // loadData를 먼저 실행한 뒤, 결과를 Promise로 감싼다.
+Promise.try(loadData); // 함수 실행을 맡기고, 실행 결과나 오류를 Promise로 만든다.
+```
+
+` Promise.resolve().then(loadData) `도 동기 오류를 거부 상태로 바꿀 수 있지만 현재 코드가 끝난 뒤 실행된다는 특징이 있다. ` Promise.try(loadData) `는 함수를 바로 호출한다.
+
+## 예제로 확인해보기
+
+아래 예제는`  loadData() ` 함수가 값이나 ` Promise `를 반환할 수 있고, 동기 오류를 던질 수도 있다.
+
+```tsx
+
+import { useState } from 'react';
+
+function loadData() {
+  if (Math.random() < 0.5) {
+    throw new Error("동기 오류가 발생했다.");
+  }
+
+  return Promise.resolve("데이터를 불러왔다.");
+}
+
+export default function DataButton() {
+  const [message, setMessage] = useState("아직 실행하지 않았다.");
+
+  async function handleClick() {
+    try {
+      const result = await Promise.try(loadData);
+      setMessage(result);
+    } catch (error) {
+      setMessage(`오류: ${error.message}`);
+    }
+  }
+
+  return (
+    <>
+      <button onClick={handleClick}>데이터 불러오기</button>
+      <p>{message}</p>
+    </>
+  );
+}
+```
+
+` Promise.try(loadData) `가 성공하면 await이 결과를 돌려주고, 함수가 동기적으로 던진 오류나 반환된 ` Promise `의 거부는 ` catch `로 이어진다.
+
+ ` Promise.resolve().then(loadData `) 형태로 ` .catch `를 통해 거부를 처리할 수 있겠지만,`  loadData ` 호출을 다음 마이크로테스크까지 미룬다. ` Promise.try(loadData) `는 콜백을 즉시 호출하고 그 결과를 ` Promise `로 만든다. 콜백 실행 시점이 중요하다면 이 차이점을 숙지하고 있는 것이 좋다. 여기서 중요한 부분은 함수와 비동기 함수가 섞인 API를 Promise 기반 오류 처리로 통일할 수 있다는 점이다.
+
+## 많이 쓸 것 같지는 않다.
+
+결국에는 ` Promise `로 나온 결과물을 사용하기 위해서는 ` then `이나 ` await ` 키워드드를 사용해야한다. 보통 ` async/await `으로 코드를 작성하는 상황이라면 ` Promise.try() `는 굳이 필요하지 않는 경우가 많다. ` await Promise.try(loadData) `만 보여주면 장점이 잘 드러나지 않는다. ` Promise.try() `의 용도는 동기 함수 일 수도, Promise를 반환하는 함수일 수도 있는 콜백을 Promise 체인에 넣는 것이다. 특히 동기 오류도 ` .catch() `에서 처리하고 싶을 때 쓴다. 
+
+```javascript
+function loadData(input) {
+	if (!input) throw new Error(“입력이 없다“);
+	return fetch(`/api/${input}`).then((result) => res.json());
+};
+
+Promise.try(loadData, “users”)
+	.then((data) => console.log(data))
+	.catch((error) => console.error(“실패:“, error));
+```
+
+` loadData `가 동기적으로 오류를 던져도, ` Promise.try() `가 그 오류를 거부된 ` Promise `로 바꾸기 때문에 ` .catch() `가 처리한다. ` loadData `가 ` Promise `를 반환하면 그 ` Promise `의 성공 및 실패도 같은 체인에서 처리한다. 
+
+` Promise.try() `는 ` await `과 비교해서 ` then/catch ` 체인에 동기 및 비동기 콜백을 같은 ` Promise ` 흐름으로 다루고 싶을 때 사용하는 도구이기 때문에, ` async/await ` 중심 코드에서는 필요할 때 상황에 맟춰 선택하면 좋은 선택지가 될 것 같다.

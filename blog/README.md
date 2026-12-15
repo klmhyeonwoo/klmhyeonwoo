@@ -38,3 +38,14 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=DIC_...
 ```
 
 위 네 값이 모두 없으면 Utterances가 계속 사용됩니다. 다른 저장소로 Utterances를 유지하려면 `NEXT_PUBLIC_UTTERANCES_REPO=owner/repo`를 설정하세요.
+
+## 배포 파일 용량
+
+`pnpm build`는 Vercel의 임시 빌드 체크아웃(`VERCEL=1`)에서만 다음 파일을 정적 배포 대상에서 제외합니다.
+
+- `public/fonts/arita-buri-{bold,medium,light,hairline,semibold}.ttf`: 현재 CSS에서 사용하지 않는 이전 폰트입니다. 실제 화면의 Pretendard, NanumSquare Neo, Wanted Sans 설정은 바꾸지 않습니다.
+- `public/uploads/`: 글·프로필·시리즈가 이미 사용하는 GitHub 원본 URL로 계속 제공합니다. 업로드 API도 GitHub의 `blog-content` 브랜치에 직접 저장하므로 Vercel의 로컬 폴더는 필요하지 않습니다.
+
+Git 저장소의 원본 파일과 이미지 URL, GIF 애니메이션은 유지됩니다. 로컬 `pnpm dev` 및 일반 `pnpm build`는 원본을 삭제하지 않습니다. 향후 `/uploads/...` 같은 사이트 상대 경로를 도입하거나 아리따부리 폰트를 다시 사용한다면 이 제외 규칙도 함께 수정해야 합니다.
+
+`pnpm test:deployment-assets`로 로컬 원본 보존, 배포 대상 제한, 재실행, 심볼릭 링크 안전성을 검사할 수 있습니다. 저장 공간 감소는 **새 배포부터** 적용되며 기존 배포는 보관 정책에 따라 정리됩니다.

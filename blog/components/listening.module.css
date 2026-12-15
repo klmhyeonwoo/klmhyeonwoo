@@ -54,7 +54,7 @@
 .editor p { margin: 12px 0; font-size: 14px; }
 .editRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 22px; padding: 18px; background: var(--fog); border-radius: 14px; }
 .editRow input { min-width: 0; }
-.editRow input:last-child, .editRow .actions { grid-column: 1/-1; }
+.editRow input[type="url"], .editRow > small, .editRow .actions { grid-column: 1/-1; }
 .actions > :first-child { margin-right: auto; }
 .room .primary { color: var(--surface); background: var(--ink); }
 @media (max-width: 740px) {
@@ -129,18 +129,27 @@
 }
 
 .island {
+  --pill-muted: color-mix(in srgb, var(--ink) 70%, var(--surface));
+  --pill-stroke: color-mix(in srgb, var(--ink) 14%, transparent);
+  --pill-accent: #ae3817;
+  --pill-wave: #dd4c20;
   position: fixed; z-index: 55; top: max(14px, env(safe-area-inset-top));
   left: var(--pill-x, 50%); transform: translateX(-50%); width: var(--pill-width, 146px);
-  color: #fff; background: #101012; border-radius: 18px; overflow: hidden;
-  box-shadow: inset 0 0 0 1px #ffffff19, 0 2px 7px #0002;
+  color: var(--ink); background: var(--surface-raised); border-radius: 18px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--pill-stroke), 0 2px 7px #0002;
   transition: width .32s cubic-bezier(.18,.9,.25,1), left .3s ease, border-radius .3s, box-shadow .3s;
   animation: appear .28s ease-out;
 }
+:global(html[data-theme="dark"]) .island {
+  --pill-accent: #ff9875;
+  --pill-wave: #ff8059;
+  background: #101012;
+}
 @keyframes appear { from { opacity: 0; transform: translate(-50%, -5px) scale(.88); } }
 .island[data-below=true] { top: calc(66px + env(safe-area-inset-top)); }
-.island[data-expanded=true] { width: min(278px, 100vw - 20px); left: 50%; border-radius: 22px; box-shadow: inset 0 0 0 1px #ffffff20, 0 10px 30px #0003; }
+.island[data-expanded=true] { width: min(278px, 100vw - 20px); left: 50%; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--pill-stroke), 0 10px 30px #0003; }
 .island button, .island a { color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
-.island :focus-visible { outline: 2px solid #ff9875; outline-offset: -3px; }
+.island :focus-visible { outline: 2px solid var(--pill-accent); outline-offset: -3px; }
 .island .summary { display: flex; align-items: center; gap: 7px; width: 100%; height: 34px; padding: 0 10px 0 7px; border-radius: 18px; }
 .summary strong, .artist span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .summary strong { flex: 1; font-size: 12px; font-weight: 590; letter-spacing: -.02em; text-align: left; }
@@ -158,27 +167,27 @@
 @keyframes vinyl { to { transform: rotate(1turn); } }
 .island[data-playing=true] .miniDisc { animation-play-state: running; }
 .island .meter { flex: none; gap: 2px; }
-.island .meter i { width: 2px; height: 12px; background: #ff8059; }
+.island .meter i { width: 2px; height: 12px; background: var(--pill-wave); }
 .island .meter i:nth-child(2) { height: 16px; }
 .island .meter i:nth-child(4) { height: 8px; }
-.island[data-playing=false] .meter i { animation: none; height: 4px; background: #aaa; }
+.island[data-playing=false] .meter i { animation: none; height: 4px; background: var(--muted); }
 .drawer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .28s ease, opacity .16s; }
 .drawer > div { min-height: 0; overflow: hidden; }
 .island[data-expanded=true] .drawer { grid-template-rows: 1fr; opacity: 1; transition-delay: 0s, .08s; }
 .artist, .persistentControls, .progressRow { display: flex; align-items: center; justify-content: space-between; }
-.artist { margin: -3px 10px 2px 42px; color: #bbb; font-size: 12px; }
+.artist { margin: -3px 10px 2px 42px; color: var(--pill-muted); font-size: 12px; }
 .persistentControls { gap: 3px; padding: 2px 12px 12px; }
 .persistentControls button, .persistentControls a, .artist button { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
 .artist button { width: 30px; height: 30px; }
-.island button:not(:disabled):hover, .island a:hover { background-color: #ffffff17; }
+.island button:not(:disabled):hover, .island a:hover { background-color: var(--interactive-subtle); }
 .persistentControls button:disabled { opacity: .32; cursor: not-allowed; }
-.persistentControls .persistentPlay { color: #111; background-color: white; }
-.persistentControls .persistentPlay:not(:disabled):hover { background-color: #ddd; }
-.persistentControls .autoPlayToggle { width: auto; height: 30px; padding: 0 10px; border: 1px solid #ffffff40; border-radius: 16px; font-size: 12px; }
-.persistentControls .autoPlayToggle[aria-pressed=true] { background: #ff724527; color: #ff9875; border-color: #ff8059; }
-.progressRow { gap: 9px; padding: 0 16px 12px; color: #ccc; font-size: 11px; font-variant-numeric: tabular-nums; }
-.progressRow input { min-width: 0; flex: 1; margin: 0; accent-color: white; }
-.playerError { display: block; margin: 0 14px 12px; color: #ff9875; font-size: 12px; }
+.persistentControls .persistentPlay { color: var(--surface); background-color: var(--ink); }
+.persistentControls .persistentPlay:not(:disabled):hover { background-color: color-mix(in srgb, var(--ink) 86%, var(--surface)); }
+.persistentControls .autoPlayToggle { width: auto; height: 30px; padding: 0 10px; border: 1px solid var(--pill-stroke); border-radius: 16px; font-size: 12px; }
+.persistentControls .autoPlayToggle[aria-pressed=true] { background: color-mix(in srgb, var(--pill-wave) 12%, transparent); color: var(--pill-accent); border-color: var(--pill-wave); }
+.progressRow { gap: 9px; padding: 0 16px 12px; color: var(--pill-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.progressRow input { min-width: 0; flex: 1; margin: 0; accent-color: var(--ink); }
+.playerError { display: block; margin: 0 14px 12px; color: var(--pill-accent); font-size: 12px; }
 .youtubeSpacer { height: calc(224px + env(safe-area-inset-bottom)); pointer-events: none; }
 .youtubePersistent {
   position: fixed; z-index: 45; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));

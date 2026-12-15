@@ -1,28 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Disc3, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { maxTracks, parseListening, periods, sourceFor, type Cycle, type ListeningSettings, type Track } from "@/lib/listening";
 import { useAdminSession } from "./admin-session";
 import { useToast } from "./toast-provider";
 import { published, usePick } from "./listening-card";
-import { ListeningPlayer } from "./listening-player";
+import { ListeningPlayer, useListeningPlayback } from "./listening-player";
 import s from "./listening.module.css";
 
 const schedule = { daily: "매일", weekly: "매주 월요일", monthly: "매월 1일" };
 
 function Playlist({ settings }: { settings: ListeningSettings }) {
   const pick = usePick(settings);
-  const [choice, select] = useState<number | null>(null);
-  const active = choice ?? pick;
+  const playback = useListeningPlayback();
   const { tracks, cycle } = settings;
+  const active = playback.tracks === tracks ? playback.index : pick;
+  useEffect(() => { if (active !== null) playback.ensureQueue(tracks, active); }, [active, playback.ensureQueue, tracks]);
   return <>
     {active !== null && <ListeningPlayer key={active} track={tracks[active]} index={active} />}
     <section className={s.queue} aria-label="선곡 목록">
       <div className={s.line}><h2>선곡 목록 <small>{tracks.length}</small></h2>
         <small>{schedule[cycle]} 0시 추천 변경 (KST)</small></div>
       {tracks.map((track, index) => <button type="button" key={index} aria-pressed={active === index}
-        onClick={() => select(index)} className={s.row}>
+        onClick={() => {
+          if (active === index) playback.play();
+          else playback.selectTrack(tracks, index, playback.autoPlay || playback.status === "playing");
+        }} className={s.row}>
         {active === index ? <Disc3 size={20} /> : <span>{String(index + 1).padStart(2, "0")}</span>}
         <span className={s.details}><strong>{track.title}</strong><small>{track.artist || "아티스트 미상"}{track.sample && " · 샘플"}</small></span>
         {pick === index && <span className={s.badge}>{periods[cycle]}의 추천</span>}

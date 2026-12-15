@@ -2,7 +2,7 @@
 title: "Promise를 먼저 생성하고 원하는 시점에 끝내는 방법"
 date: 2026-12-14
 publishedAt: "2026-12-14T06:52:54.327Z"
-updatedAt: "2026-12-14T06:52:54.328Z"
+updatedAt: "2026-12-15T01:40:15.206Z"
 description: ""
 category: "category-9606d629"
 series: "-"
@@ -55,7 +55,7 @@ resolve(“완료”);
 
 아래는 React 기반의 컴포넌트에서 “기다리기” 버튼을 클릭하면 ` Promise `를 생성하고, 완료나 실패 버튼을 통해 ` Promise `의 기다림 상태를 끝낼 수 있다.
 
-```javascript
+```tsx
 import { useRef, useState } from ‘react’;
 
 export default function ExampleComponent() {

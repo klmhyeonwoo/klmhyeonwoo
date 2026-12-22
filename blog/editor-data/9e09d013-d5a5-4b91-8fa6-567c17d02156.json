@@ -1,0 +1,397 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "nrm4lEuAPCtM",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "엘리먼트가 등장할 때는 자연스럽게 애니메이션이 걸려서 등장을 하지만, 조건부 렌더링으로 요소를 DOM에서 바로 제거할 때 엘리먼트가 사라지면서 애니메이션이 도중에 끊기는 현상을 한번 쯤 겪어봤을 것이다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "wWdcvoX4CV4l",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "버튼을 눌러 콘텐츠를 표시하거나, 탭을 바꾸거나 목록에서 상세화면으로 이동할 때 화면이 갑자기 바뀌면 사용자는 변화가 어디서 왔는지 놓치기 쉽다. VieTransition은 이러한 UI 변경에 브라우저의 View Transition API를 연결함으로써 전환 효과를 주는 React 컴포넌트다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "eMySLBBoUArP",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "컴포넌트 사용해보기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "ZaEpLpc04kzT",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "show 라는 플래그 값이 false에서 true로 바뀌게되면 콘텐츠가 들어오는 애니메이션이 실행되고, 반대로 바뀌게 되면 나가는 애니메이션이 실행된다. 기본 효과는 브라우저가 제공하는 크로스페이드 방식이 적용된다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "rZeNLJj2Swh4",
+            "language": "tsx"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "import { startTransition, useState, ViewTransition } from 'react';\n\nexport default function App() {\n  const [show, setShow] = useState(false);\n\n  function toggle() {\n    startTransition(() => {\n      setShow((value) => !value);\n    });\n  }\n\n  return (\n    <>\n      <button onClick={toggle}>\n        {show ? '숨기기' : '보이기'}\n      </button>\n\n      {show && (\n        <ViewTransition>\n          <p>새로 표시된 콘텐츠</p>\n        </ViewTransition>\n      )}\n    </>\n  );\n}"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "or6VnQ_u5J7H",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "여기서 startTransition도 중요한 역할을 한다. ViewTransition은 모든 상태 변경에 무조건 애니메이션을 적용하지 않는다. 위의 예제처럼 상태 업데이트를 Transition으로 표시해야 애니메이션 대상이 된다. 입력값처럼 즉시 반영되어야하는 변경과, 부드럽게 이어져도 되는 화면 전환을 구분하기 위해서 이다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "rde7FC5kN8h9",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "CSS의 transition 스타일과의 차이"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "EfRKLytrLi82",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "일반적인 CSS transition은 보통 같은 요소의 속성 값이 바뀔 때 애니메이션을 만든다. 예를 들어 버튼의 opacity가 1에서 0으로 바뀌는 경우, 요소가 DOM에서 완전히 추가되거나 제거되는 상황, 서로 다른 화면의 요소 사이에서 자연스럽게 이어지는 효과는 별도 처리가 필요하다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "ktBgTaStbgte",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "View Transition API는 변경 전후의 화면을 캡쳐해 전환을 구성한다. React의 ViewTransition은 React가 화면을 바꾸는 타이밍과 이 브라우저 기능을 연결한다. 그래서 화면 요소가 추가 및 삭제되는 경우나, Suspense 콘텐츠가 로딩 상태에서 실제 콘텐츠로 바뀌는 경우에도 전환 효과를 만들 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "BgjCTdLGl_4_",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "해당 컴포넌트를 활용할만한 곳들은 무엇이 있을까?"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "attrs": {
+            "id": "3GgEWpO5No7m"
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "o4PGg1aRxIoG"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "RWP8uhndOgBn",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "탭이나 패널을 바꿀 때 콘텐츠가 부드럽게 교체되는 화면"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "IYWPHRfQ1_qA"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "mbrLF0DxunqO",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "카드 목록에서 상세 화면으로 이동하면 이미지나 요소가 이어지는 효과"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "N9gpnRNqoUQJ"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "P8ZrG6pq0Lnh",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Suspense의 로딩 화면이 실제 콘텐츠로 바뀌는 순간"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "WiDmZmeVQGVW"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "JHVGd999AY1a",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Activity로 숨겨둔 화면을 다시 보여줄 때 상태를 유지하면서 나타나는 애니메이션"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "MRPHPyRjZTOH",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "반면 체크박스 토글이나 버튼 눌림처럼 짧고 즉각적인 반응에는 굳이 View Transition을 붙일 이유가 적다. 화면 간의 관계를 이해하도록 돕는 전환에 쓰는 편이 효과적이다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "Q_c63SCl0Qol",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "ViewTransition vs View Transitions API"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "tV1dnBkGEIEi",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "둘의 관계를 한마디로 정리하면 API가 전환 자체의 기능을 제공하고, React의 ViewTransition은 React 화면 변경에 그 기능을 연결한다는 특징이 있다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "vDjH0oHyxife",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "브라우저 API를 사용하는 경우"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "pALDhG2qaCJ2",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "SPA에서 DOM을 직접 간단하게 바꿀 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "RIui8eGSaJAJ",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "function showNextView() {\n\tconst update = () => {\n\t\tdocument.querySelector(“#content”).textContent = “다음 화면“;\n\t}\n\n\tif (document.startViewTransition) {\n\t\tdocument.startViewTransition(update);\t\n\t} else {\n\t\tupdate();\t\n\t}\n}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "4o-igaOU_xng",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "React에서 ViewTransition을 사용하는 경우"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "9Kw5lFA-slbg",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "React에서 상태 변경 자체를 React에서 관리하기 때문에 브라우저 API를 직접 호출하여 React의 DOM 갱신 타이밍과 조정하는 일이 까다로울 수 있다. ViewTransition을 쓰면 어떤 React 트리가 전환에 참여할지 표시하고, React가 화면 업데이트와 브라우저 전환을 연결한다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "qVq2sF3q4x1S",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "function { startTransition, useState, ViewTransition } from “react”;\n\nfunction App() {\n\tconst [show, setShow] = useState(false);\n\t\n\treturn (\n\t\t<>\n\t\t\t<button onClick={() => {\n\t\t\t\tstartTransition(() => setShow((value) => !value));\n\t\t\t}}>\n\t\t\t\t토글\n\t\t\t</button>\n\n\t\t\t{show && (\n\t\t\t\t<ViewTransition>\n\t\t\t\t\t<p> 전환되는 콘텐츠 </p>\n\t\t\t\t</ViewTransition>\n\t\t\t)}\n\t\t</>\n\t)\n}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "tFuDqMjRimma",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "글을 마치며"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "DmQEBZKHgjEJ",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "View Transition은 React DOM에서 동작하기 때문에 일반 setState 처럼 업데이트 작업은 기본적으로 애니메이션을 활성화하지 않는다. Transition, Suspense Reveal, useDeferredValue 와 같은 경로에서 전환이 시작되며, 구조에 따라 경계 배치도 결과에 영향을 주므로, 기대한 등장 및 퇴장 이벤트가 나오지 않는 경우 ViewTransition 컴포넌트 위치를 확인해야한다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "UILaY0w5Pxw-",
+            "textAlign": "left"
+          }
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "sBA1HtIx9JFM",
+            "textAlign": "left"
+          }
+        }
+      ]
+    }
+  }
+]

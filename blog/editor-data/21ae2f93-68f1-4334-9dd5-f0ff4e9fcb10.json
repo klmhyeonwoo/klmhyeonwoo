@@ -1,0 +1,426 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "IBM0dcUOh2G8",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "가끔 서비스에서 텍스트 박스의 글자를 입력하면 텍스트 박스의 높이가 늘어다나가 일정치 이상이 되면 스크롤이 생기는 신기한 컴포넌트들이 존재한다. 보통은 JS 로직으로 처리를 했을거라고 생각이 드는데, 신기하게도 CSS로만 이 효과를 적용할 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "GN_X_fXKupgI",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "field-sizing은 textarea, input, select 같은 HTML 폼 입력 요소의 크기를 고정하지 않고, 사용자가 입력한 텍스트 내용의 길이나 줄 수에 맞춰 자동으로 늘어나거나 줄어들게 만드는 최신 표준 CSS 속성이다."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "attrs": {
+            "id": "7_T9qVyy5x-K"
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "3eldbpc7zZEW"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "woYne5Xxeb_Y",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "fixed (default) : 기존 웹 표준 방식, 글자를 아무리 많이 입력해도 요소의 가로, 세로 크기가 고정되어있고 내부 스크롤이 생긴다."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "CNVhRwDlhCPr"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "yIuArP0RA1OG",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "content : 입력된 텍스트의 길이와 줄바꿈에 맞춰 요소의 너비나 높이가 실시간으로 자동 조절된다."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "wYTzhKTGyoV0",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "기존에 일반적으로 실행하던 방법"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "B2L73spxB1cp",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "자바스크립트 방식"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "YH9l3j82lXMh",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "키보드를 누를 때마다 scrollHeight을 계산해서 인라인 스타일의 height 값을 바꿔주는 코드를 작성했다. 키보드를 입력할 때마다 높이를 강제로 auto (또는 0px)로 찌그러뜨려서 실제 콘텐츠 높이(scrollHeight)를 측정한 뒤, 그 픽셀 값을 인라인 스타일로 삽입하는 방식이다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "l5eEPumO1DYB",
+            "language": "html"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<textarea id=“js-textarea” rows=“1” placeholder=“메세지를 입력하세요”></textarea>"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "O4JX7TwMIIed",
+            "language": "javascript"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "const textarea = document.getElementById(“js-textarea”);\n\nfunction autoResize() {\n\ttextarea.style.height = “auto”;\n\ttextarea.style.height = `${textarea.scrollHeight}px`;\n}\n\ntextarea.addEventListner(“input”, autoResize);"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "b47SAMizHSod",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "input 이벤트에만 의존하기 때문에 textarea.value = “” 를 실행하면 autoResize()가 호출되지 않아 직전 높이가 그대로 박제되는 문제가 있고, 글자를 한 자 칠 때마다 height= “auto” 로 레이아웃을 무너뜨리고 scrollHeight를 다시 계산하므로 리플로우를 발생시켜 브라우저 렌더링 성능에 부담을 준다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "eY5llZ-N8Qr8",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "CSS 트릭 방식"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "d2ln06BztdDZ",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "보이지 않는 복제 요소(:after)를 뒤에 겹쳐 놓고 텍스트를 복제하여 높이를 밀어내는 복잡한 우회 기법으로 진행했다. <textarea>는 스스로 높이를 못 늘리니, 높이가 자동으로 늘어나는 <div>(가상 요소 ::after)를 뒤에 겹쳐놓고, 사용자가 입력한 텍스트를 똑같이 복사해서 투명하게 띄어 부모 크기를 억지로 밀어내는 방식이다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "RaRxB3YeYh5d",
+            "language": "html"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<div class=“grow-wrap” data-replicated-value=“”>\n\t<textarea rows=“1” on input=“this.parentNode.dataset.replicatedValue = this.value” />\n</div>"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "m6c1nB9nne-0",
+            "language": "css"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": ".grow-wrap {\n\tdisplay: grid;\n}\n\n/** 가짜 요소와 진짜 요소를 동일한 그리드란에 연결 */\n.grow-wrap::after,\n.grow-wrap > textarea {\n\t.grid-area: 1 / 1 / 2 / 2;\n\t/** 폰트, 패딩, 테두리, 줄간격이 1px이라도다르면 높이가 어긋남 */\n\tfont: inherit;\n\tpadding: 8px;\n\tborder: 1px solid #ccc;\n\tline-height: 1.5;\n}\n\n.grow-wrap::after {\n\t/** 끝에 공백(“ ”)를 넣어야 엔터(\\n)만 쳤을 때도 다음 줄 높이가 확보됨 */\n\tcontent: attr(data-replicated-value) “ “;\n\twhite-space: pre-wrap;\n\tword-break: break-world;\n\tvisibility: hidden; /** 눈에 안보이고 공간은 차지하는 꼴 */\n}\n\n.grow-wrap > textarea {\n\tresize: none;\n\toverflow: hidden;\n}"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "DiDGAJjxaWfm",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "textarea와 ::after의 padding, font-size, font-family, border, word-break 속성이 조금이라도 다르면 글자가 짤리거나 아래 이상한 여백이 생길 수 있다. 순수 CSS라고 하지만, 결국 부모 요소의 data-* 속성에 텍스트를 계속 복사해넣어주는 바인딩 코드가 필요하다는 단점이 있다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "Cln763g1lYws",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "브라우저 네이티브하게 크기 계산하기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "ssMD_SpjxJmv",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "field-sizing: content를 사용하면 이러한 편볍이나, JS 이벤트 리스너 없이 브라우저 엔진 레벨에서 네이티브하게 크기를 자동으로 계산해준다. "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "2H2tAHj0dcNX",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<textarea>"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "B0UjPP2R2sBw",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "줄바꿈이 생기면 세로로 늘어나고, 글자를 지우면 세로로 줄어든다. (min-height, max-height과 함께 사용한다)"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "x3sygJhkaXk_",
+            "language": "html"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<textarea class=“auto-textarea” placeholder=“메세지를 입력하세요”></textarea>"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "rZafZX5hj5eC",
+            "language": "text"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": ".auto-textarea {\n\tdisplay: block;\n\twidth: 100%;\n\tfield-sizing: content;\n\tmin-height: 40px; /** 기본 1줄 높이 */\n\tmax-height: 160px; /** 최대 높이 초과 시에 스크롤이 생김 */\n\toverflow-y: auto;\n\tresize: none;\n}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "EPTzNsKhgIAu",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<input type”text”>"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "d-TMYXZ3dlJI",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "글자를 입력하는 만큼 입력창의 가로 길이가 길어진다. (min-width, max-width와 함께 사용한다)"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "o8BKDxcm-z3s",
+            "language": "html"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<input type=“text” class=“auto-input” placeholder=“태그 추가” />"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "YcBi0CHVvUqS",
+            "language": "css"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": ".auto-input {\n\tfield-sizing: content;\n\tmin-width: 80px; /** 아무것도 안 썼을 때의 최소 너비 */\n\tmax-width: 300px; /** 레이아웃이 깨지지 않도록 최대 너비 제한 */\n\tpadding: 4px 8px;\n}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "SNoiCMUpMzKN",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<select>"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "E7Jr62bF3EsJ",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "선택한 옵션의 글자 길이에 딱 맞게 드롭다운 박스의 가로 크기가 변한다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "kr8MUPkfpd7t",
+            "language": "html"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "<select class=“auto-select”>\n\t<option> 전체 </option>\n\t<option> 프론트엔드 </option>\n\t<option> UI/UX </option>\n</select>"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "rjCi_9gS-djX",
+            "language": "css"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": ".auto-select {\n\tfield-sizing: content;\n\tpadding: 6px 24px 6px 10px; /** 우측 화살표 아이콘 공간 확보 */\n}"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "35Vlvd1L-pIj",
+            "textAlign": "left"
+          }
+        }
+      ]
+    }
+  }
+]

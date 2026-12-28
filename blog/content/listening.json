@@ -2,6 +2,11 @@
   "cycle": "daily",
   "tracks": [
     {
+      "title": "Sorry",
+      "artist": "TRADE L",
+      "url": "https://music.youtube.com/watch?v=ZkzWFPiZ8UM&si=VS8OvrsRB_xeMU2U&drli=1"
+    },
+    {
       "title": "PrankStar (feat. DPR IAN)",
       "artist": "CODE KUNST",
       "url": "https://music.youtube.com/watch?v=fKUKduhTP9I&si=UT1-T_dM5iA_0wrX&drli=1"
@@ -20,11 +25,6 @@
       "title": "Eyes (feat. Crush)",
       "artist": "CODE KUNST",
       "url": "https://music.youtube.com/watch?v=odnmIhh8Axs&si=EejeouImq6dEY_IA&drli=1"
-    },
-    {
-      "title": "Sorry",
-      "artist": "TRADE L",
-      "url": "https://music.youtube.com/watch?v=ZkzWFPiZ8UM&si=VS8OvrsRB_xeMU2U&drli=1"
     }
   ]
 }

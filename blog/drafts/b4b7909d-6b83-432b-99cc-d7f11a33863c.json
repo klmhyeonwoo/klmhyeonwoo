@@ -1,0 +1,1282 @@
+{
+  "id": "b4b7909d-6b83-432b-99cc-d7f11a33863c",
+  "title": "StyleX",
+  "description": "",
+  "categoryId": "category-9606d629",
+  "seriesId": "-",
+  "markdown": "# StyleX란?\n\nStyleX는 Meta에서 Facebook을 완전히 새로 개편할 당시, 기존 CSS와 초기 CSS-in-JS 방식들이 거대한 엔터프라이즈 규모에서 무너지는 한계를 겪으며 내놓은 스타일 라이브러리이다.\n\n## CSS의 전역 특성과 명시도 해결\n\n기존에는 일반 CSS나 Tailwind 같은 유틸리티 클래스도 결국 전역 네임스페이스를 공유한다. 컴포넌트 A와 B의 스타일을 합칠 때, 개발자가 의도한 순서가 아니라 CSS 파일에 선언된 순서에 따라 스타일이 덮어씌워지는 버그가 발생했다.\n\n그래서 이를 해결하기 위해 ”항상 마지막에 적용된 스타일이 이간다“ 라는 철학으로 자바스크립트 배열처럼 스타일을 병합하며, 어떤 스타일이 먼저 정의되었는지와 상관없이 컴포넌트에 마지막으로 넘겨준 스타일이 100% 확실하게 적용되도록 컴파일러가 보장한다.\n\n## 컴포넌트와 스타일의 캡슐화\n\n기존에는 CSS 파일을 따로 두면 컴포넌트를 삭제할 때 쓰지 않는 CSS가 쓰레기처럼 남게되고, 반대로 CSS를 수정할 때 다른 페이지가 깨질까봐 두려워진다. StyleX는 반드시 사용하는 컴포넌트 파일 내부에 함께 위치해야한다. 외부의 자식 선택자(.parent &gt; .child)나 태그 선택자(div, span) 사용을 원천 금지하여, 각 컴포넌트가 외부 환경에 영향을 받지 않는 독립적인 레고 블록처럼 동작하게 만든다.\n\n## 스타일 스코프의 제약\n\nEmotion과 같은 CSS-in-JS의 경우 너무 자유롭기에 동적인 스타일을 런타임에 무한 생성할 수 있었고, 이를 통해 심각한 브라우저 성능 저하를 야기시켰다. StyleX는 의도적으로 개발자의 스타일 스코프를 제한한다. 복잡한 셀렉터나 동적 CSS 생성을 막고, 대신 빌드 타임에 모든 스타일을 분석하여 중복을 제거한 최소한의 아토믹(Atomic) CSS로 변환한다. 이 덕에 Facebook처럼 페이지가 수천 개에 달해도 전체 CSS 크기가 수십 KB 수준으로 일정하게 유지된다.\n\n## 타입 안정성 및 디자인 시스템 강제\n\nTailwind CSS는 문자열 기반이기에 오타나 잘못된 토큰 사용을 컴파일 시점에 완벽히 막기가 어렵고, 디자인 시스템의 규칙을 강제하기가 까다롭다. styleX는 스타일 자체를 TypeScript 객체로 다루어, 컴포넌트가 어떤 속성을 외부에서 받을 수 있는지 타입으로 엄격하게 제한할 수 있다. 이를 통해 거대한 조직에서 디자인 시스템의 일관성을 지키는 강력한 무기가 된다.\n\n# 성능 비교해보기\n\n몇년 전까지만해도 CSS-in-JS 방식이 대세를 이루었지만, 런타임 성능이 많이 약하기 때문에 대부분의 기업이 성능 향상을 위해 Zero-Runtime 방식을 채택하여 사용하고 있다.\n\n<table data-full-width=\"true\">\n<tbody>\n<tr>\n<th colSpan=\"1\" rowSpan=\"1\">\n\n비교 항목\n\n</th>\n<th colSpan=\"1\" rowSpan=\"1\">\n\nEmotion\n\n</th>\n<th colSpan=\"1\" rowSpan=\"1\" width=\"80\">\n\nTailwind\n\n</th>\n<th colSpan=\"1\" rowSpan=\"1\">\n\nStyleX\n\n</th>\n<th colSpan=\"1\" rowSpan=\"1\">\n\nVanilla Extract\n\n</th>\n<th colSpan=\"1\" rowSpan=\"1\">\n\nPanda CSS\n\n</th>\n</tr>\n<tr>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n**동작 방식**\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n런타임 CSS-in-JS\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\" width=\"80\">\n\n빌드 타임 유틸리티\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n빌드 타임 아토믹\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n빌드 타임 CSS-in-TS\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n빌드 타임 아토믹\n\n</td>\n</tr>\n<tr>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n런타임 오버헤드\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n높음 (JS 연산 및 DOM 주입)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\" width=\"80\">\n\n0ms\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n~0ms\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n0ms\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n~0ms\n\n</td>\n</tr>\n<tr>\n<td colSpan=\"1\" rowSpan=\"1\">\n\nJS 번들 증가량\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n큼 (라이브러리 코어 포함)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\" width=\"80\">\n\n0KB\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n매우 작음 (병합 유틸만 포함)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n0KB\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n매우 작음 (런타임 헬퍼)\n\n</td>\n</tr>\n<tr>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n빌드 속도\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n빠름 (별도 CSS 추출 없음)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\" width=\"80\">\n\n매우 빠름 (Oxide엔진)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n보통 (Babel/SWC/AST 분석)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n보통 (.css.ts 별도 번들링)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n보통 (코드 생성 및 정적 분석)\n\n</td>\n</tr>\n<tr>\n<td colSpan=\"1\" rowSpan=\"1\">\n\nRSC(서버 컴포넌트) 호환\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n나쁨 (클라이언트 강제)\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\" width=\"80\">\n\n완벽 지원\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n완벽지원\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n완벽 지원\n\n</td>\n<td colSpan=\"1\" rowSpan=\"1\">\n\n완벽 지원\n\n</td>\n</tr>\n</tbody>\n</table>\n\n##  초기 로딩 속도 (번들 크기와 런타임 비용)\n\nTailwind CSS와 vanilla Extract는 빌드 후에 브라우저로 전달되는 자바스크립트 코드가 0KB이다. 순수 .css 파일만 남기 때문에 브라우저가 스타일을 해석하기 위해 JS를 전혀 실행할 필요가 없다. \n\nStyleX와 Panda CSS는 조건부 스타일을 합치기 위해 아주 가벼운 런타임 헬퍼 함수( stylex.props, css())를 남기지만, 문자열을 조합하는 수준이라 연산 비용이 거의 0에 수렴한다.\n\n## 서비스가 커질 때의 CSS 크기\n\nStyleX, Tailwind, Panda CSS의 경우 display: flex 같은 속성을 프로젝트 전체에서 단 한 번만 CSS로 생성하고 클래스명을 재사용한다. 페이지가 10개든 1,000개든 전체 CSS 용량이 일정 수준(보통 수십 KB) 이상으로 커지지 않는다. 그 중에서도 StyleX는 미사용 스타일 제거와 클래스 압축이 가장 공격적이기에 대규모 앱에서 가장 가볍다.\n\nVanilla Extract은 기존 CSS Modules처럼 컴포넌트마다 고유한 CSS 규칙을 생성한다. 규모가 커지면 CSS파일 크기가 컴포넌트 수에 비례해 선형적으로 커지는 특성이 있다.\n\n## 빌드 파이프라인 속도\n\nTailwind CSS는 Rust 기반 엔진을 도입하여 빌드 및 HMR 속도를 압도적으로 빠르며 설정이 가장 단순하다. StyleX, Vanilla Extract, Panda CSS의 경우 코드 전체를 정적 분석하여 CSS를 추출해야하기 때문에 프로젝트가 커질수록 빌드타임(컴파일 시간)이 상대적으로 길어지는 트레이드오프가 있다.",
+  "blocks": [
+    {
+      "type": "slash-content",
+      "version": 1,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "UE2PIzQqtzX8",
+              "textAlign": "left",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "StyleX란?"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "c6qVZWDEdqXw",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "StyleX는 Meta에서 Facebook을 완전히 새로 개편할 당시, 기존 CSS와 초기 CSS-in-JS 방식들이 거대한 엔터프라이즈 규모에서 무너지는 한계를 겪으며 내놓은 스타일 라이브러리이다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "VhRSTem_enAC",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "CSS의 전역 특성과 명시도 해결"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "wMHIAXltei2X",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "기존에는 일반 CSS나 Tailwind 같은 유틸리티 클래스도 결국 전역 네임스페이스를 공유한다. 컴포넌트 A와 B의 스타일을 합칠 때, 개발자가 의도한 순서가 아니라 CSS 파일에 선언된 순서에 따라 스타일이 덮어씌워지는 버그가 발생했다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "6uah3DYcTSvb",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "그래서 이를 해결하기 위해 ”항상 마지막에 적용된 스타일이 이간다“ 라는 철학으로 자바스크립트 배열처럼 스타일을 병합하며, 어떤 스타일이 먼저 정의되었는지와 상관없이 컴포넌트에 마지막으로 넘겨준 스타일이 100% 확실하게 적용되도록 컴파일러가 보장한다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "ItibUllGxSnu",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "컴포넌트와 스타일의 캡슐화"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "0F8SVdilAR_H",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "기존에는 CSS 파일을 따로 두면 컴포넌트를 삭제할 때 쓰지 않는 CSS가 쓰레기처럼 남게되고, 반대로 CSS를 수정할 때 다른 페이지가 깨질까봐 두려워진다. StyleX는 반드시 사용하는 컴포넌트 파일 내부에 함께 위치해야한다. 외부의 자식 선택자(.parent > .child)나 태그 선택자(div, span) 사용을 원천 금지하여, 각 컴포넌트가 외부 환경에 영향을 받지 않는 독립적인 레고 블록처럼 동작하게 만든다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "j_cZt_j8v24R",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "스타일 스코프의 제약"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "vssPxlpQRoj0",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Emotion과 같은 CSS-in-JS의 경우 너무 자유롭기에 동적인 스타일을 런타임에 무한 생성할 수 있었고, 이를 통해 심각한 브라우저 성능 저하를 야기시켰다. StyleX는 의도적으로 개발자의 스타일 스코프를 제한한다. 복잡한 셀렉터나 동적 CSS 생성을 막고, 대신 빌드 타임에 모든 스타일을 분석하여 중복을 제거한 최소한의 아토믹(Atomic) CSS로 변환한다. 이 덕에 Facebook처럼 페이지가 수천 개에 달해도 전체 CSS 크기가 수십 KB 수준으로 일정하게 유지된다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "eGhnxsfncymI",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "타입 안정성 및 디자인 시스템 강제"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "qmfW4_35Yv7D",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Tailwind CSS는 문자열 기반이기에 오타나 잘못된 토큰 사용을 컴파일 시점에 완벽히 막기가 어렵고, 디자인 시스템의 규칙을 강제하기가 까다롭다. styleX는 스타일 자체를 TypeScript 객체로 다루어, 컴포넌트가 어떤 속성을 외부에서 받을 수 있는지 타입으로 엄격하게 제한할 수 있다. 이를 통해 거대한 조직에서 디자인 시스템의 일관성을 지키는 강력한 무기가 된다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "cXhIWjRgJV9Q",
+              "textAlign": "left",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "성능 비교해보기"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "fax6jT3EPfXb",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "몇년 전까지만해도 CSS-in-JS 방식이 대세를 이루었지만, 런타임 성능이 많이 약하기 때문에 대부분의 기업이 성능 향상을 위해 Zero-Runtime 방식을 채택하여 사용하고 있다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "X8guk-pZFxLZ",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "id": "YawPQdqvOerF",
+              "fullWidth": true
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "id": "CKp3H2vV171c",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "6wqt84Bgm5g3",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "비교 항목"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "id": "Vfivd3wXWvP1",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "aQ_buezjqS49",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Emotion"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "id": "S5MluIqIvP1M",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": [
+                        80
+                      ],
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "T9fgUW4iBAY-",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Tailwind"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "id": "fXWJk8WSRCeF",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "3s8E3fyk3tmw",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "StyleX"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "id": "gFs8k-PseL_b",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "R1slMWO4SiXA",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Vanilla Extract"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableHeader",
+                    "attrs": {
+                      "id": "kS-PX2lpldW3",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "ZBAoATuqlC8f",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Panda CSS"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "ZORwPagOBU9f",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "2NgyfrC3pXnh",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ],
+                            "text": "동작 방식"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "Bwog4UygAbnS",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "znrPrQVjMzzp",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "런타임 CSS-in-JS"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "irYXLFM9OpMK",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": [
+                        80
+                      ],
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "KH9F7_eqhoLc",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "빌드 타임 유틸리티"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "BmzHTiMgJEtO",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "szSKHwQfpzBM",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "빌드 타임 아토믹"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "GA4hisx9Tj_S",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "oCvUV-5nr5GS",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "빌드 타임 CSS-in-TS"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "BGHhHu6i2RAD",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "I4zntT3LIE9b",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "빌드 타임 아토믹"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "Jj7YRk6UqEKm",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "e8wnxltf3f-v",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "런타임 오버헤드"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "tfeUoDF0zXVf",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "4qMoVRK1_EH1",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "높음 (JS 연산 및 DOM 주입)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "DyQ8dcRhBvI6",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": [
+                        80
+                      ],
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "qPlcQWwrnPqE",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "0ms"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "9ueYgCJRvdx1",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "2TD9BbTWhDNm",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "~0ms"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "WVVJK0ofTUp0",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "O4tE2-0Bw6nQ",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "0ms"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "yXCaL539YA2K",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "Ce_iu153sVsS",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "~0ms"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "2-sZqmixhVGb",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "h2FOOIEg9iwa",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "JS 번들 증가량"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "EJsTiWe_sZvv",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "rSILXNTt3v2Z",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "큼 (라이브러리 코어 포함)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "4boiDgJ4Fw8B",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": [
+                        80
+                      ],
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "KNvvzTTp7ogp",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "0KB"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "22hD8WRJtFPG",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "vHdxhn3XTMxl",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "매우 작음 (병합 유틸만 포함)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "E-OinmjWsg0M",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "FYA4_cLfzttZ",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "0KB"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "0ccpTCb_cuK3",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "Q6YDvOGce9PP",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "매우 작음 (런타임 헬퍼)"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "H6cUPoBAhmV-",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "Al3bGnf0K6Eh",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "빌드 속도"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "PN_BHAgSMMSa",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "C2UsZct3uO5T",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "빠름 (별도 CSS 추출 없음)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "wQjIx693VeBx",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": [
+                        80
+                      ],
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "uXQ_WZeQY1gu",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "매우 빠름 (Oxide엔진)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "Da0Gdy7TlrrN",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "msbes6jgpN1x",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "보통 (Babel/SWC/AST 분석)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "pyZL83aojFV_",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "S2lW5NRNsmum",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "보통 (.css.ts 별도 번들링)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "Pr6wY_m38Pjp",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "ZFXREUPR9rne",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "보통 (코드 생성 및 정적 분석)"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "Sjo-v-nGotBi",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "54YwTP1EcTSf",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "RSC(서버 컴포넌트) 호환"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "8FbKpgZuNGkR",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "SayyDdae5MHe",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "나쁨 (클라이언트 강제)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "rOKVCAX3N0JZ",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": [
+                        80
+                      ],
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "H1h8eDeyb2jL",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "완벽 지원"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "1AI8XXbzquPI",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "DnzX4nr5BYlw",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "완벽지원"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "INCwKTUOTttg",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "b9y6EESLL-PV",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "완벽 지원"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "id": "R7VKB6Kc3HSW",
+                      "colspan": 1,
+                      "rowspan": 1,
+                      "colwidth": null,
+                      "align": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "jiOPzrI7L1j-",
+                          "textAlign": "left"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "완벽 지원"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "radD9-tDgwul",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 초기 로딩 속도 (번들 크기와 런타임 비용)"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "fB8axCv4FiWA",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Tailwind CSS와 vanilla Extract는 빌드 후에 브라우저로 전달되는 자바스크립트 코드가 0KB이다. 순수 .css 파일만 남기 때문에 브라우저가 스타일을 해석하기 위해 JS를 전혀 실행할 필요가 없다. "
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "cBv1yKE3Pja8",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "StyleX와 Panda CSS는 조건부 스타일을 합치기 위해 아주 가벼운 런타임 헬퍼 함수( stylex.props, css())를 남기지만, 문자열을 조합하는 수준이라 연산 비용이 거의 0에 수렴한다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "ht0XzW-uaeG8",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "서비스가 커질 때의 CSS 크기"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "gmj4VtuBpph2",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "StyleX, Tailwind, Panda CSS의 경우 display: flex 같은 속성을 프로젝트 전체에서 단 한 번만 CSS로 생성하고 클래스명을 재사용한다. 페이지가 10개든 1,000개든 전체 CSS 용량이 일정 수준(보통 수십 KB) 이상으로 커지지 않는다. 그 중에서도 StyleX는 미사용 스타일 제거와 클래스 압축이 가장 공격적이기에 대규모 앱에서 가장 가볍다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "6BpVw3uhF2kb",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Vanilla Extract은 기존 CSS Modules처럼 컴포넌트마다 고유한 CSS 규칙을 생성한다. 규모가 커지면 CSS파일 크기가 컴포넌트 수에 비례해 선형적으로 커지는 특성이 있다."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "41VTcYDRCAfU",
+              "textAlign": "left",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "빌드 파이프라인 속도"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "O4VkXVQiq4uG",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Tailwind CSS는 Rust 기반 엔진을 도입하여 빌드 및 HMR 속도를 압도적으로 빠르며 설정이 가장 단순하다. StyleX, Vanilla Extract, Panda CSS의 경우 코드 전체를 정적 분석하여 CSS를 추출해야하기 때문에 프로젝트가 커질수록 빌드타임(컴파일 시간)이 상대적으로 길어지는 트레이드오프가 있다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "oPZEQ0GVroBw",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "2CZ9gZ2cYpk-",
+              "textAlign": "left"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "isPrivate": false,
+  "showInList": true,
+  "coverImage": "",
+  "updatedAt": "2026-12-30T02:23:24.562Z"
+}

@@ -1,0 +1,321 @@
+---
+title: "Meta에서 만든 스타일 라이브러리, StyleX"
+date: 2026-12-30
+publishedAt: "2026-12-30T04:57:24.329Z"
+updatedAt: "2026-12-30T04:57:24.329Z"
+description: ""
+category: "category-9606d629"
+series: "-"
+private: false
+---
+
+평소에 Emotion 스타일 라이브러리만 사용하다가 CSS-in-JS가 런타임 성능에 영향을 주기에 제로 런 타임 스타일 라이브러리를 찾아보다가 새로운 것을 도입하기 위해 StyleX에 대해 가볍게 정리해본 글이다.
+
+# StyleX란?
+
+StyleX는 Meta에서 Facebook을 완전히 새로 개편할 당시, 기존 CSS와 초기 CSS-in-JS 방식들이 거대한 엔터프라이즈 규모에서 무너지는 한계를 겪으며 내놓은 스타일 라이브러리이다.
+
+## CSS의 전역 특성과 명시도 해결
+
+기존에는 일반 CSS나 Tailwind 같은 유틸리티 클래스도 결국 전역 네임스페이스를 공유한다. 컴포넌트 A와 B의 스타일을 합칠 때, 개발자가 의도한 순서가 아니라 CSS 파일에 선언된 순서에 따라 스타일이 덮어씌워지는 버그가 발생했다.
+
+그래서 이를 해결하기 위해 ”항상 마지막에 적용된 스타일이 이간다“ 라는 철학으로 자바스크립트 배열처럼 스타일을 병합하며, 어떤 스타일이 먼저 정의되었는지와 상관없이 컴포넌트에 마지막으로 넘겨준 스타일이 100% 확실하게 적용되도록 컴파일러가 보장한다.
+
+## 컴포넌트와 스타일의 캡슐화
+
+기존에는 CSS 파일을 따로 두면 컴포넌트를 삭제할 때 쓰지 않는 CSS가 쓰레기처럼 남게되고, 반대로 CSS를 수정할 때 다른 페이지가 깨질까봐 두려워진다. StyleX는 반드시 사용하는 컴포넌트 파일 내부에 함께 위치해야한다. 외부의 자식 선택자(.parent &gt; .child)나 태그 선택자(div, span) 사용을 원천 금지하여, 각 컴포넌트가 외부 환경에 영향을 받지 않는 독립적인 레고 블록처럼 동작하게 만든다.
+
+## 스타일 스코프의 제약
+
+Emotion과 같은 CSS-in-JS의 경우 너무 자유롭기에 동적인 스타일을 런타임에 무한 생성할 수 있었고, 이를 통해 심각한 브라우저 성능 저하를 야기시켰다. StyleX는 의도적으로 개발자의 스타일 스코프를 제한한다. 복잡한 셀렉터나 동적 CSS 생성을 막고, 대신 빌드 타임에 모든 스타일을 분석하여 중복을 제거한 최소한의 아토믹(Atomic) CSS로 변환한다. 이 덕에 Facebook처럼 페이지가 수천 개에 달해도 전체 CSS 크기가 수십 KB 수준으로 일정하게 유지된다.
+
+## 타입 안정성 및 디자인 시스템 강제
+
+Tailwind CSS는 문자열 기반이기에 오타나 잘못된 토큰 사용을 컴파일 시점에 완벽히 막기가 어렵고, 디자인 시스템의 규칙을 강제하기가 까다롭다. styleX는 스타일 자체를 TypeScript 객체로 다루어, 컴포넌트가 어떤 속성을 외부에서 받을 수 있는지 타입으로 엄격하게 제한할 수 있다. 이를 통해 거대한 조직에서 디자인 시스템의 일관성을 지키는 강력한 무기가 된다.
+
+# 성능 비교해보기
+
+몇년 전까지만해도 CSS-in-JS 방식이 대세를 이루었지만, 런타임 성능이 많이 약하기 때문에 대부분의 기업이 성능 향상을 위해 Zero-Runtime 방식을 채택하여 사용하고 있다.
+
+<table data-full-width="true">
+<tbody>
+<tr>
+<th colSpan="1" rowSpan="1">
+
+비교 항목
+
+</th>
+<th colSpan="1" rowSpan="1">
+
+Emotion
+
+</th>
+<th colSpan="1" rowSpan="1" width="80">
+
+Tailwind
+
+</th>
+<th colSpan="1" rowSpan="1">
+
+StyleX
+
+</th>
+<th colSpan="1" rowSpan="1">
+
+Vanilla Extract
+
+</th>
+<th colSpan="1" rowSpan="1">
+
+Panda CSS
+
+</th>
+</tr>
+<tr>
+<td colSpan="1" rowSpan="1">
+
+**동작 방식**
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+런타임 CSS-in-JS
+
+</td>
+<td colSpan="1" rowSpan="1" width="80">
+
+빌드 타임 유틸리티
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+빌드 타임 아토믹
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+빌드 타임 CSS-in-TS
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+빌드 타임 아토믹
+
+</td>
+</tr>
+<tr>
+<td colSpan="1" rowSpan="1">
+
+런타임 오버헤드
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+높음 (JS 연산 및 DOM 주입)
+
+</td>
+<td colSpan="1" rowSpan="1" width="80">
+
+0ms
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+~0ms
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+0ms
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+~0ms
+
+</td>
+</tr>
+<tr>
+<td colSpan="1" rowSpan="1">
+
+JS 번들 증가량
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+큼 (라이브러리 코어 포함)
+
+</td>
+<td colSpan="1" rowSpan="1" width="80">
+
+0KB
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+매우 작음 (병합 유틸만 포함)
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+0KB
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+매우 작음 (런타임 헬퍼)
+
+</td>
+</tr>
+<tr>
+<td colSpan="1" rowSpan="1">
+
+빌드 속도
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+빠름 (별도 CSS 추출 없음)
+
+</td>
+<td colSpan="1" rowSpan="1" width="80">
+
+매우 빠름 (Oxide엔진)
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+보통 (Babel/SWC/AST 분석)
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+보통 (.css.ts 별도 번들링)
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+보통 (코드 생성 및 정적 분석)
+
+</td>
+</tr>
+<tr>
+<td colSpan="1" rowSpan="1">
+
+RSC(서버 컴포넌트) 호환
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+나쁨 (클라이언트 강제)
+
+</td>
+<td colSpan="1" rowSpan="1" width="80">
+
+완벽 지원
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+완벽지원
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+완벽 지원
+
+</td>
+<td colSpan="1" rowSpan="1">
+
+완벽 지원
+
+</td>
+</tr>
+</tbody>
+</table>
+
+##  초기 로딩 속도 (번들 크기와 런타임 비용)
+
+Tailwind CSS와 vanilla Extract는 빌드 후에 브라우저로 전달되는 자바스크립트 코드가 0KB이다. 순수 .css 파일만 남기 때문에 브라우저가 스타일을 해석하기 위해 JS를 전혀 실행할 필요가 없다. 
+
+StyleX와 Panda CSS는 조건부 스타일을 합치기 위해 아주 가벼운 런타임 헬퍼 함수( stylex.props, css())를 남기지만, 문자열을 조합하는 수준이라 연산 비용이 거의 0에 수렴한다.
+
+## 서비스가 커질 때의 CSS 크기
+
+StyleX, Tailwind, Panda CSS의 경우 display: flex 같은 속성을 프로젝트 전체에서 단 한 번만 CSS로 생성하고 클래스명을 재사용한다. 페이지가 10개든 1,000개든 전체 CSS 용량이 일정 수준(보통 수십 KB) 이상으로 커지지 않는다. 그 중에서도 StyleX는 미사용 스타일 제거와 클래스 압축이 가장 공격적이기에 대규모 앱에서 가장 가볍다.
+
+Vanilla Extract은 기존 CSS Modules처럼 컴포넌트마다 고유한 CSS 규칙을 생성한다. 규모가 커지면 CSS파일 크기가 컴포넌트 수에 비례해 선형적으로 커지는 특성이 있다.
+
+## 빌드 파이프라인 속도
+
+Tailwind CSS는 Rust 기반 엔진을 도입하여 빌드 및 HMR 속도를 압도적으로 빠르며 설정이 가장 단순하다. StyleX, Vanilla Extract, Panda CSS의 경우 코드 전체를 정적 분석하여 CSS를 추출해야하기 때문에 프로젝트가 커질수록 빌드타임(컴파일 시간)이 상대적으로 길어지는 트레이드오프가 있다.
+
+# 무엇을 써볼까
+
+사실 예전에 부트스트랩을 사용했던 입장에서 클래스가 계속 길게 늘어나는 것이 보기 안좋았다. Tailwind도 잠시 써보았었는데, 관련 토큰들을 붙여가서 클래스의 값이 길어지는 것이 너무 보기 싫었고 많은 스타일이 들어간 경우에는 더더욱 보기가 힘들었다.
+
+StyleX를 포스팅하게 된 계기는 한번 백오피스에 적용하려고 했기 때문이다. Emotion 스타일 라이브러리를 적용하는 것이 사실 제일 많이 사용했던 라이브러리이기에 가장 편하지만, 런타임 성능 이슈는 몇번 겪었던 이슈였기 때문에 이번 기회에 제로 런 타임 라이브러리를 적용하던 참에 사용법이 그리 어렵지 않고, 친화적인 라이브러리를 도입하고자 했다. 더군다나 리액트를 만든 메타에서 만든 라이브러리니까 더욱 신뢰감간다.
+
+### StyleX
+
+StyleX는 내부적으로 Tailwind와 똑같은 아토믹 CSS로 빌드되지만, 작성할 때는 파일 하단이나 상단에 객체 형태로 깔끔하게 분리해서 사용한다.
+
+```typescript
+/** 스타일 정의가 깔끔하게 분리됨 */
+const styles = styles.create({
+	card: {
+		display: ‘flex’,
+		padding: 16,
+		borderRadius: 8,
+		backgroundColor: ‘#fff’,
+	},
+	active: {
+		borderColor: ‘blue’
+	}
+});
+
+export function Card({ isActive }) {
+	return <div {…styles.props(styles.card, isActive && styles.active)} />;
+}
+```
+
+### Vanilla Extract
+
+별도의 .css.ts 파일로 스타일을 완전히 분리하면서도 TypeScript의 자동완성과 타입 체크를 100%누릴 수 있다. 기존에는 Emotion이나 CSS Module를 사용했었기에 이질감이 가장 적다.
+
+```typescript
+// Card.css.ts (스타일 파일 완전 분리)
+import { style } from ‘@vanila-extract/css’;
+
+export const card = style({
+	display: ‘flex’,
+	padding: ‘16px’,
+	borderRadius: ‘8px’
+});
+
+// Card.tsx (일반 클래스처럼 깔끔하게 사용)
+import * as styles from ‘./Card,css’;
+
+export function Card() {
+	return <div className={styles.card} />;
+}
+```
+
+### Panda CSS 
+
+Panda CSS는 Tailwind처럼 인라인으로 사용할 수 있지만, cva(Class Variance Authority)와 유시한 Recipe 문법을 제공하여 상태별 스타일을 구조화해 분리할 수 있다.
+
+```typescript
+const button = cva({
+	base: { display: ‘flex’, borderRadius: ‘8px’ },
+	variants: {
+		visual: {
+			solid: { bg: ‘blue.500’, color: ‘white’ },
+			outline: { borderWidth: ‘1px’, borderColor: ‘blue.500’ }
+		}
+	}
+});
+
+// JSX에서는 선언적인 props처럼 깔끔하게 전달
+<button className={button({ visual: ‘solid’ })}> Click </button>
+```

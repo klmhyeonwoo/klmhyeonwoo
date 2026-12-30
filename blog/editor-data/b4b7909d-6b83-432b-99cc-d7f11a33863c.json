@@ -6,6 +6,18 @@
       "type": "doc",
       "content": [
         {
+          "type": "bookmark",
+          "attrs": {
+            "id": "NfvPheC9OXHy",
+            "url": "https://stylexjs.com/docs/learn/installation",
+            "title": "StyleX — The styling system for ambitious interfaces",
+            "description": "The styling system that powers Meta.",
+            "image": "https://stylexjs.com/assets/stylex-cover-photo-BWp08ZxO.png",
+            "layout": "bookmark",
+            "resolved": true
+          }
+        },
+        {
           "type": "paragraph",
           "attrs": {
             "id": "AAUhIwN1GUjR",

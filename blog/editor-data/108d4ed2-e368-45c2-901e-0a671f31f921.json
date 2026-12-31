@@ -1,0 +1,190 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "N8rO5clb6acs",
+            "textAlign": "left"
+          }
+        },
+        {
+          "type": "video",
+          "attrs": {
+            "id": "SfKcY92jUC2b",
+            "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/cffb891b-164c-4438-91ef-ddf4c2d4ecd1.mp4",
+            "poster": null,
+            "status": "ready",
+            "error": null
+          }
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "ecOvIOMuI9yn",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "위 영상을 보면 애니메이션이 끝난 후, 텍스트의 위치가 미세하게 흔들리는 것을 확인할 수 있다. 가끔은 너비가 갑자기 변경되는 현상이 일어나기도 한다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "mBHUzVFdCEeq",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "버튼에 클릭이 활성화 되어 있는 시점에 transform의 scale이 발생되면서 일어나는 일인데, 단 하나의 CSS 정의로 위의 현상을 쉽게 해결할 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "dnMU4WXg4o2m",
+            "language": "text"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "will-change: 'transform';"
+            }
+          ]
+        },
+        {
+          "type": "video",
+          "attrs": {
+            "id": "2YzJU8tyraMw",
+            "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/377ac66b-4548-47f3-9beb-a6518002624b.mp4",
+            "poster": null,
+            "status": "ready",
+            "error": null
+          }
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "nvqIx4So4ZLT",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "위 영상을 다시 확인해보면, 위에서 미세하게 애니메이션이 발생할 때마다 흔들리던 텍스트가 흔들리지 않고 자연스럽게 스케일 스타일이 변경되는 것을 확인할 수 있다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "Inmb7Rc49pOV",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "왜 이런 현상이 발생하는걸까?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "AMGNawwuZYve",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "will-change 속성을 사용하게 되면 GPU 레이어에 미리 분리 책임을 주면서 승격시켜 픽셀이 튀는 현상(픽셀 재계산 과정인 스냅 현상)을 방지해준다. 평소 상태에는 별다른 transform 효과가 없는 일반 버튼은 브라우저가 메인 화면 도화지(CPU) 위에 다른 요소들과 함께 납작하게 그려둔다. 이 경우에는 픽셀을 정수 단위로 딱 맞춰 깔끔하게 그린다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "fOrx2mefB0u1",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "단, 여기서 클락하는 순간에 갑작스러운 CPU 승격이 이뤄진다. 마우스로 클륵하여 transform scale 스타일이 발동되면 브라우저는 빠른 애니메이션을 위해 그제서야 부랴부랴 해당 버튼만 GPU 컴포지팅 레이어로 떼어내자라는 결정을 하게 된다. 이 과정에서 버튼이 별도의 텍스쳐 이미지로 변환되어 GPU 메모리에 올라가게 된다. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "LzmAM-5KRyWC",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "일반 도화지에 그려지던 픽셀과 GPU 텍스처로 변환된 픽셀 사이의 반올림(서브 픽셀) 기준이 미세하게 달라 오른쪽 끝이 잘리거나 흔들려보이는 현상이 발생한다. 게다가 버튼 클릭 이후, 활성화 상태가 끝나면 브라우저는 메모리를 아끼려고 다시 GPU 레이어를 해제해 CPU 도화지에 합친다. 그래서 누를 때마다 이 과정이 반복되면서 꿈틀되는 현상이 발생하게 되는 것이다."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "7pmLSrx_qLnN",
+            "textAlign": "left",
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "어떤 원리일까?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "ipFPT1lqMOKZ",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "미리 GPU 레이어로 분리해두면, 이런 현상을 방지할 수 있다. 처음 화면이 뜰 때부터 버튼을 이미 GPU 컴포지팅 레이어에 올려둔 상태로 유지한다. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "vtGgCxkj3WSC",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "클릭할 때 렌더링 방식이 바뀌거나 텍스처를 새로 굽는 과정 없이, 이미 만들어진 GPU 이미지의 크기만 부드럽게 줄였다 늘리므로 테두리가 잘리거나 1px씩 튀는 현상이 사라지게 되는 것이다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "uis7llUX1VIg",
+            "textAlign": "left"
+          }
+        }
+      ]
+    }
+  }
+]

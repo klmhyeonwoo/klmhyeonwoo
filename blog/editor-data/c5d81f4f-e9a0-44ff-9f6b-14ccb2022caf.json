@@ -1,0 +1,84 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "callout",
+          "attrs": {
+            "id": "cwhGvR8Gtkiy",
+            "fluentUrl": "",
+            "background": "default",
+            "icon": "💡"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "_iyYYJeBcZnh",
+                "textAlign": "left"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "가끔 가물가물해질 때 들어와서 봐주는 React 로직 백과사전 "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "(수시 업데이트)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "horizontalRule",
+          "attrs": {
+            "id": "JcLWzc7ySXd_"
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "9t2y90tF0-sF",
+            "textAlign": "left",
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "자식요소의 Ref와 부모요소의 ForwareRef를 같이 사용하고 싶을 때"
+            }
+          ]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": {
+            "id": "iLxCnhapT9ck",
+            "language": "tsx"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "import { forwareRef, useCallback, useEffect, useRef } from ‘react’;\n\nexport const Button = forwardRef<\n\tHTMLButtonElement,\n\tButtonHTMlAttributes<HTMLButtonElement>\n>((props, forwardedRef) => {\n\tconst internalRef = useRef<HTMLButtonElement>(null);\n\n\tconst setButtonRef = useCallback((node: HTMLButtonElement | null) => {\n\t\tinternalRef.value = node;\n\t\t\n\t\tif (typeof forwardedRef === ‘function’) {\n\t\t\tforwardedRef(node)\n\t\t} else if (forwardedRef) {\n\t\t\tforwardedRef.current = node;\n\t\t} \n\t}, [forwardedRef]);\n\n\tuseEffect(() => {\n\t\tinternalRef.current?.focus();\n\t}, []);\n\n\treturn <button ref={setButtonRef} {...props} />;\n}"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "b2-PxP-6vnfh",
+            "textAlign": "left"
+          }
+        }
+      ]
+    }
+  }
+]

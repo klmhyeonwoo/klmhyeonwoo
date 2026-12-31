@@ -1,0 +1,47 @@
+---
+title: "까먹을까봐 적어놓는 React"
+date: 2026-12-31
+publishedAt: "2026-12-31T00:52:39.969Z"
+updatedAt: "2026-12-31T00:52:39.970Z"
+description: ""
+category: "category-9606d629"
+series: "-"
+private: false
+---
+
+<Callout emoji="💡" image="" background="default">
+
+가끔 가물가물해질 때 들어와서 봐주는 React 로직 백과사전 **(수시 업데이트)**
+
+</Callout>
+
+---
+
+### 자식요소의 Ref와 부모요소의 ForwareRef를 같이 사용하고 싶을 때
+
+```tsx
+import { forwareRef, useCallback, useEffect, useRef } from ‘react’;
+
+export const Button = forwardRef<
+	HTMLButtonElement,
+	ButtonHTMlAttributes<HTMLButtonElement>
+>((props, forwardedRef) => {
+	const internalRef = useRef<HTMLButtonElement>(null);
+
+	const setButtonRef = useCallback((node: HTMLButtonElement | null) => {
+		internalRef.value = node;
+		
+		if (typeof forwardedRef === ‘function’) {
+			forwardedRef(node)
+		} else if (forwardedRef) {
+			forwardedRef.current = node;
+		} 
+	}, [forwardedRef]);
+
+	useEffect(() => {
+		internalRef.current?.focus();
+	}, []);
+
+	return <button ref={setButtonRef} {...props} />;
+}
+```

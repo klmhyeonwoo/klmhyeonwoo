@@ -1,0 +1,456 @@
+{
+  "id": "5a9fd390-22d7-43a5-9539-d92ed8b8177c",
+  "title": "네클, 네헬",
+  "description": "",
+  "categoryId": "category-1f4a4fd0",
+  "seriesId": "",
+  "markdown": "### 네이버 클라우드\n\n<Bookmark url=\"https://recruit.navercloudcorp.com/rcrt/view.do?annoId=30005844&amp;lang=ko&amp;exc=oeIIlWdB6Na-iDpELR9fNw\" title=\"NAVER CLOUD Careers\" description=\"대한민국 대표 클라우드 기업 네이버클라우드에서 대한민국 IT를 이끌 인재들을 기다립니다.\" image=\"https://recruit.navercloudcorp.com/share/tmplat/navercloud/img/og/navercloud_meta_logo_2026.png\" layout=\"bookmark\" />\n\n\n<details>\n<summary>스크린샷</summary>\n\n<PostImage src=\"https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798861907397-43e5c64a.webp\" alt=\"image.png\" aspect=\"original\" focusX=\"50\" focusY=\"50\" zoom=\"1\" />\n\n</details>\n\n### 네이버 헬스케어\n\n<Bookmark url=\"https://recruit.navercorp.com/rcrt/view.do?annoId=30005794&amp;sw=&amp;subJobCdArr=1010001%2C1010002%2C1010003%2C1010004%2C1010005%2C1010006%2C1010007%2C1010008%2C1010009%2C1010020%2C1020001%2C1030001%2C1030002%2C1040001%2C1040002%2C1040003%2C1050001%2C1050002%2C1060001&amp;sysCompanyCdArr=&amp;empTypeCdArr=&amp;entTypeCdArr=&amp;workAreaCdArr=&amp;sortType=\" title=\"NAVER Careers\" description=\"BOARD THE NAVERSHIP\" image=\"https://recruit.navercorp.com/share/tmplat/naver/img/og/Careers_OG_800.png\" layout=\"bookmark\" />\n\n\n<details>\n<summary>스크린샷</summary>\n\n<PostImage src=\"https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798861970093-9ff948dd.webp\" alt=\"image.png\" aspect=\"original\" focusX=\"50\" focusY=\"50\" zoom=\"1\" />\n\n</details>\n\n---\n\n**\\[필수\\] 팀으로 협업해 성과를 낸 경험을 통해 본인이 어떤 사람인지 소개해주세요. 그 과정에서 드러난 본인의 성격(강점과 약점), 팀 내 역할과 기여, 얻은 교훈 등을 포함하여 기술해주세요.  \\* 최대 1,000자 이내로 작성해주세요**\n\n\"8개월간 지연되던 프로젝트에서 느낀 협업의 가치\"\n\n 안랩에 입사했을 때, 위협 인텔리전스 백오피스를 Vue 2 → 3로 전환하는 프로젝트가 이미 진행 중이었습니다. 분석가들이 한글이나 워드로 작성하던 보고서를 웹에서 작성할 수 있게 하기 위해 여러 라이브러리 및 Vue 메이저 버젼의 업그레이드가 필요했습니다. 하지만 투입할 수 있는 인력이 부족했고, 어디까지 작업했는지 파악하기도 어려워 전환이 8개월간 지연된 상황이었습니다.\n\n 저는 일이 어떠한 장애물에 막혀있을 때 동료들과 함께 풀어 갈 수 있도록 복잡한 내용을 정리하는 데 강점이 있습니다. 반면, 이번 프로젝트에서 제게 어려웠던 부분은 전체 맥락을 모르는 상태에서 무엇부터 시작할지 판단하는 일이었습니다. 입사 전부터 진행된 작업을 하나씩 파악하다 보니, 다음에 합류할 동료도 저와 비슷한 어려움을 겪을 수 있겠다는 생각이 들었습니다.\n\n 우선 기존 티켓과 기능별 전환 현황을 정리하고, 팀에서 함께 참고할 수 있도록 마이그레이션 가이드를 문서화하는 데 참여했습니다. 또, 각 기능의 우선순위와 구현 복잡도를 나란히 놓고 비교했습니다. 중요도가 높으면서도 변경 범위가 작은 기능부터 옮기기로 방향을 잡고, Vue 2의 Mixin과 Options API로 작성한 코드를 점차 Composition API로 전환했습니다.\n\n 팀원들과 작업 순서를 맞춰 가며 2~3개월 만에 새 버전을 배포할 수 있었습니다. 이후에는 백오피스에 웹 에디터를 도입해 분석가들이 직접 보고서를 작성할 수 있는 환경도 마련했습니다. 이 과정에서 제가 처음에 궁금했던 내용을 동료들도 쉽게 찾아볼 수 있게 남기는 일의 가치를 배웠습니다. 네이버클라우드에서도 여러 개발 조직이 함께 운영도구를 만들어 갈 때, 다음 사람이 제 작업을 쉽게 파악하기 수월하도록 설계 과정과 판단 기준을 함께 만들어나가고 싶습니다.\n\n**\\[필수\\] 복잡하거나 난이도 있는 문제를 해결해 본 경험을 소개해주세요. (문제 해결 과정에서 AI를 활용한 사례가 있다면 포함해주세요) \\* 최대 1,000자 이내로 작성해주세요**\n\n\"AI로 직접 옮겨 본 라이브러리를 채택하지 않은 이유\"\n\n 안랩의 위협 인텔리전스 플랫폼에서 AI가 위협 정보를 단순 요약해 주던 챗봇 기능을, 사용자가 분석 과정에 직접 참여할 수 있는 형태로 바꾸는 AI Agentic 과제를 맡았습니다. 기존 챗봇에서는 답변을 순서대로 보여 주면 됐지만, 에이전트가 여러 단계에 걸쳐 작업할 때는 지금 어떤 작업을 하고 있는지, 어느 시점에 사용자의 판단이 필요한지까지 화면에 표현해야 했습니다.\n\n 우선 AG-UI 프로토콜로 PoC를 진행했습니다. 이때 AI가 답변을 생성하는 도중에도 마크다운을 화면에 보여 주기 위해 Vercel의 Streamdown을 검토했습니다. 플랫폼은 Vue 기반이어서 OpenCode를 활용해 React로 작성된 라이브러리를 Vue로 직접 옮겨 봤습니다.\n\n 막상 옮겨 보니 팀에서 계속 관리할 수 있을지가 고민이 됐습니다. 원본 라이브러리가 업데이트될 때마다 변경 사항을 확인하고, Vue로 옮긴 코드에 어떻게 반영할지 판단하는 일도 우리의 몫이었습니다. 결국 다른 라이브러리를 채택했습니다. AI 덕분에 직접 구현해 보고 비교할 수 있었지만, 도입 여부를 결정할 때는 이후에 동료들과 감당해야 할 일까지 살펴야 한다는 점을 배웠습니다.\n\n 답변을 보여 주는 일과 별개로, 에이전트가 어느 단계에 있는지 보여 주는 Thinking Mode의 초기 설계와 에이전트가 요청한 화면 요소를 표시하는 A2UI 컴포넌트 설계도 맡았습니다. 동료 한 명과 기능 구조와 우선순위를 정하고, 서버에서 SSE로 보내는 이벤트를 화면에 연동해 사용자가 중간에 개입할 수 있는 흐름을 구현했습니다. 네이버클라우드에서도 복잡하거나 난이도 있는 문제를 해결해야하는 순간이 온다면 새로운 기술을 직접 검증해 보고, 운영도구를 함께 관리할 동료들의 입장까지 고려해 기술을 선택하고 싶습니다.\n\n**\\[필수\\] 지원 포지션에서 수행할 업무를 고려하여, 최우선으로 해결하고 싶은 과제를 작성해주세요. \\* 최대 1,000자 이내로 작성해주세요**\n\n\"좋은 관리 경험을 얻을 때까지 만들어보고 싶습니다\"\n\n 네이버클라우드에서 가장 먼저 살펴보고 싶은 건 운영자가 인프라 설정을 바꾼 뒤, 원하는 대상에 제대로 반영됐는지 확인하기까지의 과정입니다. 변경 요청을 서버가 정상적으로 받았다는 것과 실제 인프라에 변경이 반영됐다는 것은 다를 수 있기 때문입니다.\n\n 안랩에서 신규 입사자 과제로 ZooKeeper 관리 도구를 만들었습니다. 당시 인프라 담당자들은 서비스 설정값을 확인하거나 추가할 때마다 CLI로 ZNode를 하나씩 조회해야 했습니다. 저는 과제에서 프론트엔드 초기 설계부터 배포까지 맡아 Vue로 조회와 수정이 가능한 첫 MVP 모델을 만들었습니다. 다른 팀에서도 사용하기 시작하면서 트리 구조를 더 쉽게 탐색할 수 있도록 Vercel v0를 활용해 React로 화면을 개편했습니다. 지금은 권한이 있는 구성원이라면 CLI에 익숙하지 않아도 직접 설정값을 바꿀 수 있습니다.\n\n 이 경험을 바탕으로 NCP와 AI Factory에서도 우선 운영자와 함께 자주 변경하는 설정 한 가지를 골라 실제 작업 과정을 추적해보고 싶습니다. 어떤 정보를 대조하고, 작업을 마친 뒤 무엇을 확인하기 위해 다른 화면이나 터미널을 여는지 살펴보고싶습니다.\n\n 예를 들어 여러 자원의 설정을 한 번에 바꾸는 작업이라면, 변경 전에는 대상과 이전 값, 바뀔 값을 나란히 보여 주는 좋은 관리 경험을 제공하고 싶습니다. 변경 후에는 백엔드 개발자와 상태별 응답 기준을 정해 요청 접수와 반영 완료를 구분하고, 일부만 실패했을 때는 해당 자원만 추려서 확인할 수 있도록 만들어보고 싶습니다. 운영자가 결과를 확인하는 데 걸리는 시간과 화면을 오가는 횟수를 전후로 비교해 보고, 효과가 확인된 부분부터 공통 컴포넌트로 만들어 다른 운영 화면에서도 일관되게 사용할 수 있도록 하고 싶습니다.",
+  "blocks": [
+    {
+      "type": "slash-content",
+      "version": 1,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "Kc50sp2ThhJV",
+              "textAlign": "left",
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "네이버 클라우드"
+              }
+            ]
+          },
+          {
+            "type": "bookmark",
+            "attrs": {
+              "id": "Usj5KgjQEi0Q",
+              "url": "https://recruit.navercloudcorp.com/rcrt/view.do?annoId=30005844&lang=ko&exc=oeIIlWdB6Na-iDpELR9fNw",
+              "title": "NAVER CLOUD Careers",
+              "description": "대한민국 대표 클라우드 기업 네이버클라우드에서 대한민국 IT를 이끌 인재들을 기다립니다.",
+              "image": "https://recruit.navercloudcorp.com/share/tmplat/navercloud/img/og/navercloud_meta_logo_2026.png",
+              "layout": "bookmark",
+              "resolved": true
+            }
+          },
+          {
+            "type": "details",
+            "attrs": {
+              "id": "hh3zOfwefiGa",
+              "open": false,
+              "level": 0
+            },
+            "content": [
+              {
+                "type": "detailsSummary",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "스크린샷"
+                  }
+                ]
+              },
+              {
+                "type": "detailsContent",
+                "attrs": {
+                  "id": "Xo-LK58LdE6d"
+                },
+                "content": [
+                  {
+                    "type": "image",
+                    "attrs": {
+                      "id": "vz0qDFlj53Sd",
+                      "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798861907397-43e5c64a.webp",
+                      "alt": "image.png",
+                      "title": null,
+                      "width": null,
+                      "height": null,
+                      "cropAspect": "original",
+                      "cropX": 50,
+                      "cropY": 50,
+                      "cropZoom": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "iFCHPjk3jXK_",
+              "textAlign": "left",
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "네이버 헬스케어"
+              }
+            ]
+          },
+          {
+            "type": "bookmark",
+            "attrs": {
+              "id": "im7GoGBv9IK-",
+              "url": "https://recruit.navercorp.com/rcrt/view.do?annoId=30005794&sw=&subJobCdArr=1010001%2C1010002%2C1010003%2C1010004%2C1010005%2C1010006%2C1010007%2C1010008%2C1010009%2C1010020%2C1020001%2C1030001%2C1030002%2C1040001%2C1040002%2C1040003%2C1050001%2C1050002%2C1060001&sysCompanyCdArr=&empTypeCdArr=&entTypeCdArr=&workAreaCdArr=&sortType=",
+              "title": "NAVER Careers",
+              "description": "BOARD THE NAVERSHIP",
+              "image": "https://recruit.navercorp.com/share/tmplat/naver/img/og/Careers_OG_800.png",
+              "layout": "bookmark",
+              "resolved": true
+            }
+          },
+          {
+            "type": "details",
+            "attrs": {
+              "id": "CT-qeBShKdbz",
+              "open": false,
+              "level": 0
+            },
+            "content": [
+              {
+                "type": "detailsSummary",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "스크린샷"
+                  }
+                ]
+              },
+              {
+                "type": "detailsContent",
+                "attrs": {
+                  "id": "KUV3zkvujShr"
+                },
+                "content": [
+                  {
+                    "type": "image",
+                    "attrs": {
+                      "id": "SjmVXMbOogfq",
+                      "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798861970093-9ff948dd.webp",
+                      "alt": "image.png",
+                      "title": null,
+                      "width": null,
+                      "height": null,
+                      "cropAspect": "original",
+                      "cropX": 50,
+                      "cropY": 50,
+                      "cropZoom": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "hyt1ckPMPRJn",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "horizontalRule",
+            "attrs": {
+              "id": "1AjVINUF5P9E"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "Wqmwh4ZZVDiS",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "vl280KmJj5zP",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ],
+                "text": "[필수] 팀으로 협업해 성과를 낸 경험을 통해 본인이 어떤 사람인지 소개해주세요. 그 과정에서 드러난 본인의 성격(강점과 약점), 팀 내 역할과 기여, 얻은 교훈 등을 포함하여 기술해주세요.  * 최대 1,000자 이내로 작성해주세요"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "TB_8rstm1JOy",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\"8개월간 지연되던 프로젝트에서 느낀 협업의 가치\""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "Pmqeyj3zO4Ks",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 안랩에 입사했을 때, 위협 인텔리전스 백오피스를 Vue 2 → 3로 전환하는 프로젝트가 이미 진행 중이었습니다. 분석가들이 한글이나 워드로 작성하던 보고서를 웹에서 작성할 수 있게 하기 위해 여러 라이브러리 및 Vue 메이저 버젼의 업그레이드가 필요했습니다. 하지만 투입할 수 있는 인력이 부족했고, 어디까지 작업했는지 파악하기도 어려워 전환이 8개월간 지연된 상황이었습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "KsR6-vQ2bWSq",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 저는 일이 어떠한 장애물에 막혀있을 때 동료들과 함께 풀어 갈 수 있도록 복잡한 내용을 정리하는 데 강점이 있습니다. 반면, 이번 프로젝트에서 제게 어려웠던 부분은 전체 맥락을 모르는 상태에서 무엇부터 시작할지 판단하는 일이었습니다. 입사 전부터 진행된 작업을 하나씩 파악하다 보니, 다음에 합류할 동료도 저와 비슷한 어려움을 겪을 수 있겠다는 생각이 들었습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "3Gq1R68R2W_4",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 우선 기존 티켓과 기능별 전환 현황을 정리하고, 팀에서 함께 참고할 수 있도록 마이그레이션 가이드를 문서화하는 데 참여했습니다. 또, 각 기능의 우선순위와 구현 복잡도를 나란히 놓고 비교했습니다. 중요도가 높으면서도 변경 범위가 작은 기능부터 옮기기로 방향을 잡고, Vue 2의 Mixin과 Options API로 작성한 코드를 점차 Composition API로 전환했습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "FbHZ8SFwlDVG",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 팀원들과 작업 순서를 맞춰 가며 2~3개월 만에 새 버전을 배포할 수 있었습니다. 이후에는 백오피스에 웹 에디터를 도입해 분석가들이 직접 보고서를 작성할 수 있는 환경도 마련했습니다. 이 과정에서 제가 처음에 궁금했던 내용을 동료들도 쉽게 찾아볼 수 있게 남기는 일의 가치를 배웠습니다. 네이버클라우드에서도 여러 개발 조직이 함께 운영도구를 만들어 갈 때, 다음 사람이 제 작업을 쉽게 파악하기 수월하도록 설계 과정과 판단 기준을 함께 만들어나가고 싶습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "pPT11zM76b-N",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "oh-DCUAqpPjN",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ],
+                "text": "[필수] 복잡하거나 난이도 있는 문제를 해결해 본 경험을 소개해주세요. (문제 해결 과정에서 AI를 활용한 사례가 있다면 포함해주세요) * 최대 1,000자 이내로 작성해주세요"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "teN08sDeVOXl",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\"AI로 직접 옮겨 본 라이브러리를 채택하지 않은 이유\""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "jSGDAjC2UrBW",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 안랩의 위협 인텔리전스 플랫폼에서 AI가 위협 정보를 단순 요약해 주던 챗봇 기능을, 사용자가 분석 과정에 직접 참여할 수 있는 형태로 바꾸는 AI Agentic 과제를 맡았습니다. 기존 챗봇에서는 답변을 순서대로 보여 주면 됐지만, 에이전트가 여러 단계에 걸쳐 작업할 때는 지금 어떤 작업을 하고 있는지, 어느 시점에 사용자의 판단이 필요한지까지 화면에 표현해야 했습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "Dev99TU6jA5f",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 우선 AG-UI 프로토콜로 PoC를 진행했습니다. 이때 AI가 답변을 생성하는 도중에도 마크다운을 화면에 보여 주기 위해 Vercel의 Streamdown을 검토했습니다. 플랫폼은 Vue 기반이어서 OpenCode를 활용해 React로 작성된 라이브러리를 Vue로 직접 옮겨 봤습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "HJnN2Xd3rimQ",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 막상 옮겨 보니 팀에서 계속 관리할 수 있을지가 고민이 됐습니다. 원본 라이브러리가 업데이트될 때마다 변경 사항을 확인하고, Vue로 옮긴 코드에 어떻게 반영할지 판단하는 일도 우리의 몫이었습니다. 결국 다른 라이브러리를 채택했습니다. AI 덕분에 직접 구현해 보고 비교할 수 있었지만, 도입 여부를 결정할 때는 이후에 동료들과 감당해야 할 일까지 살펴야 한다는 점을 배웠습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "jVikv8qxMMUj",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 답변을 보여 주는 일과 별개로, 에이전트가 어느 단계에 있는지 보여 주는 Thinking Mode의 초기 설계와 에이전트가 요청한 화면 요소를 표시하는 A2UI 컴포넌트 설계도 맡았습니다. 동료 한 명과 기능 구조와 우선순위를 정하고, 서버에서 SSE로 보내는 이벤트를 화면에 연동해 사용자가 중간에 개입할 수 있는 흐름을 구현했습니다. 네이버클라우드에서도 복잡하거나 난이도 있는 문제를 해결해야하는 순간이 온다면 새로운 기술을 직접 검증해 보고, 운영도구를 함께 관리할 동료들의 입장까지 고려해 기술을 선택하고 싶습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "5b60uwhYNpmg",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "pluvRa63cKzx",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ],
+                "text": "[필수] 지원 포지션에서 수행할 업무를 고려하여, 최우선으로 해결하고 싶은 과제를 작성해주세요. * 최대 1,000자 이내로 작성해주세요"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "BA8qgCfDa2ab",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\"좋은 관리 경험을 얻을 때까지 만들어보고 싶습니다\""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "MaFw3IbP3_zg",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 네이버클라우드에서 가장 먼저 살펴보고 싶은 건 운영자가 인프라 설정을 바꾼 뒤, 원하는 대상에 제대로 반영됐는지 확인하기까지의 과정입니다. 변경 요청을 서버가 정상적으로 받았다는 것과 실제 인프라에 변경이 반영됐다는 것은 다를 수 있기 때문입니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "5LnGt7h_fL99",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 안랩에서 신규 입사자 과제로 ZooKeeper 관리 도구를 만들었습니다. 당시 인프라 담당자들은 서비스 설정값을 확인하거나 추가할 때마다 CLI로 ZNode를 하나씩 조회해야 했습니다. 저는 과제에서 프론트엔드 초기 설계부터 배포까지 맡아 Vue로 조회와 수정이 가능한 첫 MVP 모델을 만들었습니다. 다른 팀에서도 사용하기 시작하면서 트리 구조를 더 쉽게 탐색할 수 있도록 Vercel v0를 활용해 React로 화면을 개편했습니다. 지금은 권한이 있는 구성원이라면 CLI에 익숙하지 않아도 직접 설정값을 바꿀 수 있습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "lbKmn8nJ1rPW",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 이 경험을 바탕으로 NCP와 AI Factory에서도 우선 운영자와 함께 자주 변경하는 설정 한 가지를 골라 실제 작업 과정을 추적해보고 싶습니다. 어떤 정보를 대조하고, 작업을 마친 뒤 무엇을 확인하기 위해 다른 화면이나 터미널을 여는지 살펴보고싶습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "LoVtLtzx3t3n",
+              "textAlign": "left"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " 예를 들어 여러 자원의 설정을 한 번에 바꾸는 작업이라면, 변경 전에는 대상과 이전 값, 바뀔 값을 나란히 보여 주는 좋은 관리 경험을 제공하고 싶습니다. 변경 후에는 백엔드 개발자와 상태별 응답 기준을 정해 요청 접수와 반영 완료를 구분하고, 일부만 실패했을 때는 해당 자원만 추려서 확인할 수 있도록 만들어보고 싶습니다. 운영자가 결과를 확인하는 데 걸리는 시간과 화면을 오가는 횟수를 전후로 비교해 보고, 효과가 확인된 부분부터 공통 컴포넌트로 만들어 다른 운영 화면에서도 일관되게 사용할 수 있도록 하고 싶습니다."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "JCXOUx5Vibh2",
+              "textAlign": "left"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "Il_xR_Xp5Ld7",
+              "textAlign": "left"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "isPrivate": false,
+  "showInList": true,
+  "coverImage": "",
+  "updatedAt": "2027-01-02T04:21:56.506Z"
+}

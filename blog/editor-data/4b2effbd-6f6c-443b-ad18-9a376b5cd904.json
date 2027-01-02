@@ -1,0 +1,627 @@
+[
+  {
+    "type": "slash-content",
+    "version": 1,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "svyPTLoOnjRo",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "오랜만에 완도리랑 리프레쉬 느낌으로 떠난 여수여행, 강원도만 주구장창 차로 움직였다가 여수는 처음가보기에.. KTX를 예약했으나.. 그냥 쐉남자 쐉여자답게 차를 몰고 가기로 했다."
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "attrs": {
+            "id": "ucQ5dNW0xwoI",
+            "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865059802-81850edc.webp",
+            "alt": "IMG_7423.HEIC",
+            "title": null,
+            "width": 373,
+            "height": null,
+            "cropAspect": "original",
+            "cropX": 50,
+            "cropY": 50,
+            "cropZoom": 1
+          }
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "wsIFPQSngDMG",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "3시간 넘게 찍히는거보니까 뭔가 잘못되었다,, 근데 완도리가 운전을 좀 도와줘서 너무 편하게 갔다. 끄헤헤"
+            }
+          ]
+        },
+        {
+          "type": "imageCarousel",
+          "attrs": {
+            "id": "QdF_BXgSNwiz",
+            "slidesPerView": 1
+          },
+          "content": [
+            {
+              "type": "image",
+              "attrs": {
+                "id": "Dz0q2BQOXBWq",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865147872-ddcf0f71.webp",
+                "alt": "IMG_7428.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "AdqtUwPcLaC2",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865155639-9cc525f5.webp",
+                "alt": "IMG_7429.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "d6s7I4Jb1Zo1",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865166677-a55f3c85.webp",
+                "alt": "IMG_7431.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "tHddKfohsWS6",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865187700-8b94e4d4.webp",
+                "alt": "IMG_5112.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "zIDZHQqn0_QA",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "저 도착한 곳은 꽃돌게장 1번가인데, 그냥 꽃게장이 다 비슷하겠지~ 하고 처음에는 들어갔다. (이때까지 우리 외할머니 꽃게장이 제일 맛있는 줄 알았다) 웨이팅이 생각보다 일찍 빠져서 웨이팅을 걸어놓고 들어갔다."
+            }
+          ]
+        },
+        {
+          "type": "imageCarousel",
+          "attrs": {
+            "id": "szuUpiKV7rve",
+            "slidesPerView": 1
+          },
+          "content": [
+            {
+              "type": "image",
+              "attrs": {
+                "id": "GYCYrARrrWzR",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865580174-d98e63d1.webp",
+                "alt": "IMG_7439.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "76b7CAWwKeQZ",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865587000-10e03ca2.webp",
+                "alt": "IMG_5111.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "HMdtKqnAbQ3C",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "이날 나의 꽃게장 천국은 여기로 바뀌었다. 진짜 누구든 이 글을 보고있는데 여수를 간다면 꼭 방문했으면 좋겠다. 가게들도 너무 깨끗하고 위생도, 맛도 너무나도 다 좋다. "
+            },
+            {
+              "type": "emoji",
+              "attrs": {
+                "name": "+1"
+              }
+            }
+          ]
+        },
+        {
+          "type": "imageCarousel",
+          "attrs": {
+            "id": "ScANN1uY9znY",
+            "slidesPerView": 1
+          },
+          "content": [
+            {
+              "type": "image",
+              "attrs": {
+                "id": "nMqqIytHeAS3",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865339722-61f50600.webp",
+                "alt": "IMG_5126.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "N9jC1D7x3R1a",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866577796-43ac5fae.webp",
+                "alt": "IMG_8127.JPG",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "WMj2UF0egb_m",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "꽃게장 집을 가면 모이핀 에그타르트 쿠폰을 준다. 모이핀이 유명하기도 해서 마침 좋아하는 에그타르트도 먹을겸 모이핀 스카이점으로 방문했는데, 커피랑 에그타르트 순삭하느라 음식 사진을 못 찍었다. 그래도 뷰 맛집이라 뷰를 띄워놓는다.. 스카이점은 차가 없으면 진입이 힘들정도로 완전 끝쪽에 그리고 엄청 하늘 가까이에 있다. 운전을 해서 오면 이런 신비로운 뷰가 떠오른다."
+            }
+          ]
+        },
+        {
+          "type": "imageCarousel",
+          "attrs": {
+            "id": "sLlmJhP6OrGD",
+            "slidesPerView": 1
+          },
+          "content": [
+            {
+              "type": "image",
+              "attrs": {
+                "id": "jhQ4gkaFx7eo",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865691101-65e93fd8.webp",
+                "alt": "IMG_5249.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "qJZHyyAFidf8",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866089836-e010dfb3.webp",
+                "alt": "IMG_7510.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "tHOQgbEQwQHm",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866102570-12593acc.webp",
+                "alt": "IMG_7535.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "v-IMyDpu05U7",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "케이블카도 탔는데 뭔가 긴 것같기도 하고 짧지도 않은 것 같기도 하고.. 여수의 바다 풍경과 전경들을 모두 볼 수 있어서 케이블카도 너무 즐겁게 탔다. 케이블카를 타면서 느꼈던건데 공중을 안무서워하는 줄 알았는데 진짜 핵무섭다 (ㅠㅠ) 포토존이 있어서 포토존에서도 사진을 찍었다. 땅따먹기인가(?) 저거 동네에서 해본 적이 없는데 완도리는 많이 해봤다고 했다. 나는 비비탄 총을 들고 서바이벌을 하며 거칠게 살아왔다.."
+            }
+          ]
+        },
+        {
+          "type": "imageCarousel",
+          "attrs": {
+            "id": "4C6MjyuTZ1El",
+            "slidesPerView": 1
+          },
+          "content": [
+            {
+              "type": "image",
+              "attrs": {
+                "id": "1a74ql-mVNKZ",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866061973-5630306e.webp",
+                "alt": "IMG_7572.heic",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "sU4wzy7wChw_",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865807411-1e74d740.webp",
+                "alt": "IMG_5280.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "xRM0T1z3EVTP",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865811474-37425ca1.webp",
+                "alt": "IMG_5279.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "6N8lxz_9jV0J",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798865994707-d6518840.webp",
+                "alt": "8E1F37AD-DFC9-45D4-B94D-445937016BC3.jpg",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "HaDRJ4YrbOI6",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "삼합 만두다. 문어랑 갓김치랑 만두소랑 이것저것 다들어가있는데 이거 먹으러 여수 한번 더 오고 싶다.. (이 친구는 여수 이순신 광장 바로 앞에 있어요) 진짜 만두 녀석이 진짜 명물일 정도로 진짜 맛있게 먹었다. 그리고 찹쌀핫도그가 맛있다며 1일 1 찹쌀핫도그를 부시는 그녀다. 그 앞에는 그 유명하다던 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "바다김밥"
+            },
+            {
+              "type": "text",
+              "text": " 봉지인데, 이것도 너무 맛있어서 사진을 못찍은 것 같다 (?) "
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "attrs": {
+            "id": "x_vo5JapIIVN"
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "04Lv-gCLYesX"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "E1hzObHoLI9b",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "명란 오믈렛 김밥"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "attrs": {
+                "id": "rD76Cx98NK8x"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "id": "PmriYyfhEHll",
+                    "textAlign": "left"
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "갓김치 김밥 (2일 정도 들려서 산다음 계속 먹음, 추천)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "7EUaio8u0PW-",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "이렇게 먹었었는데, 다음에는 종류별로 부셔봐야겠다. 진짜 맛없는 식당을 들어가지 못한 것 같다. 입맛이 까다로운 편 같은데 다 맛있다. 마지막 사진은 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "여수대표짬뽕"
+            },
+            {
+              "type": "text",
+              "text": "이라는 곳인데 찹쌀탕수육이 먹고싶어서 방문했다. 여기는 면이 초록색인데 여수가 쑥이 유명한 것 같아서, 쑥으로 만든 면인가 했다."
+            }
+          ]
+        },
+        {
+          "type": "imageCarousel",
+          "attrs": {
+            "id": "JJsZU5gYc0W1",
+            "slidesPerView": 1
+          },
+          "content": [
+            {
+              "type": "image",
+              "attrs": {
+                "id": "oSIvv4grWjJT",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866616112-b6f6df17.webp",
+                "alt": "IMG_7689.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "sWHMrSlnPDvs",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866189653-e9ee0d59.webp",
+                "alt": "IMG_5378.heic",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "Mn9TUI8kvrpU",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866198636-18d9c9d5.webp",
+                "alt": "IMG_5380.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "zG3u2HRXheoX",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866213523-66c8ca2f.webp",
+                "alt": "IMG_7638.heic",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "buDBlHNUL63K",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866591575-e29e60bb.webp",
+                "alt": "IMG_5384.HEIC",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            },
+            {
+              "type": "image",
+              "attrs": {
+                "id": "FCRu9ALqwbRH",
+                "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798866600651-b8fadb5b.webp",
+                "alt": "IMG_7692.heic",
+                "title": null,
+                "width": null,
+                "height": null,
+                "cropAspect": "original",
+                "cropX": 50,
+                "cropY": 50,
+                "cropZoom": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "6pRm6VjYCrMv",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "여기는 여수의 유명한 "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "향일암"
+            },
+            {
+              "type": "text",
+              "text": "이다. 올라가는 길이 조금 많긴한데 다 올라갈 정도로 그렇게 힘든 편은 아니다. 중간중간 귀여운 부처님들이 계셔서 구경하면서 올라가기 좋다. 그리고 올라가면서 내려다보이는 겨울 풍경들이 그렇게 너무 예쁘다. 개인적으로 절 분위기를 되게 고요하고 차분해서 좋아하는데, 너무 좋았던 장소 중 하나다. 위에서 소원종이도 달고, 한참동안 풍경을 구경하다가 내려왔다."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "LcK_Kqx3R_tJ",
+            "textAlign": "left"
+          }
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "n9IMf9Vvw-In",
+            "textAlign": "left"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "너무 예뻐서 눈에만 담고 싶은 장면들이 많았다. 최근에 국내 여행지 중에 강원도를 정말 많이 갔었는데, 강원도 이후로 최고의 여행지였다. 다음에 국내 여행으로 전남쪽으로 더 돌아다녀보고 싶다. 이번에도 함께 여행해준 완도리 항상 고맙습니다 :-)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

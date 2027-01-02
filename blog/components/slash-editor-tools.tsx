@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode, type ReactElement } from "react";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { BLOCK_GUTTER_WIDTH } from "@slash-editor/core";
-import { Plus } from "lucide-react";
+import { openInsert } from "./writing-blocks";
+import { Plus, FileText, Video, Heading4 } from "lucide-react";
 import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/react";
 import { linkFormatEvent } from "./slash-link-blocks";
@@ -11,10 +11,10 @@ import { Type, Heading1, Heading2, Heading3, List, ListOrdered, ListChecks, Quot
 import { useSlashMenu, useBlockDrag, useBlockMenu, useBlockTypes, useBubbleToolbar, useLinkEditor, useEmoji, useMention, useActiveItemScroll, type VirtualAnchor } from "@slash-editor/react";
 
 const labels: Record<string, string> = { paragraph: "텍스트", "heading-1": "제목 1", "heading-2": "제목 2", "heading-3": "제목 3", "heading-4": "제목 4", "bullet-list": "기호 목록", "ordered-list": "번호 목록", "task-list": "할 일", blockquote: "인용", quote: "인용", callout: "콜아웃", "code-block": "코드", image: "이미지", table: "표", columns: "열 나누기", toggle: "토글", "horizontal-rule": "구분선", bold: "굵게", italic: "기울임", strike: "취소선", underline: "밑줄", code: "코드", link: "링크", duplicate: "복제", delete: "삭제", copy: "복사", "paste-below": "아래에 붙여넣기", "move-up": "위로 이동", "move-down": "아래로 이동" };
-const extraLabels: Record<string, string> = { "toggle-heading-1": "토글 제목 1", "toggle-heading-2": "토글 제목 2", "toggle-heading-3": "토글 제목 3", mermaid: "다이어그램", file: "파일", video: "동영상", embed: "임베드", emoji: "이모지" };
+const extraLabels: Record<string, string> = { "toggle-heading-1": "토글 제목 1", "toggle-heading-2": "토글 제목 2", "toggle-heading-3": "토글 제목 3", mermaid: "다이어그램", file: "파일", video: "동영상 또는 GIF", embed: "임베드", emoji: "이모지" };
 export const slashLabel = (id: string, fallback: string) => labels[id] ?? extraLabels[id] ?? fallback;
 
-const icons: Record<string, LucideIcon> = { text: Type, "heading-1": Heading1, "heading-2": Heading2, "heading-3": Heading3, "heading-4": Type, list: List, "list-ordered": ListOrdered, "list-checks": ListChecks, quote: Quote, code: Code, image: Image, table: Table, columns: Columns, "chevron-right": ChevronRight, "message-square": MessageSquare, minus: Minus, link: Link };
+const icons: Record<string, LucideIcon> = { text: Type, "heading-1": Heading1, "heading-2": Heading2, "heading-3": Heading3, "heading-4": Heading4, video: Video, file: FileText, list: List, "list-ordered": ListOrdered, "list-checks": ListChecks, quote: Quote, code: Code, image: Image, table: Table, columns: Columns, "chevron-right": ChevronRight, "message-square": MessageSquare, minus: Minus, link: Link };
 const groupLabels: Record<string, string> = { "Basic blocks": "기본 블록", Media: "미디어", "Advanced blocks": "고급 블록", Structure: "구조", Inline: "인라인" };
 
 function HandleTip({ children, label, disabled }: { children: ReactElement; label: string; disabled: boolean }) {
@@ -29,7 +29,12 @@ function Floating({ anchor, children, className = "", gutter = false }: { anchor
       const rect = anchor.getBoundingClientRect();
       const width = ref.current?.offsetWidth ?? 260;
       const height = ref.current?.offsetHeight ?? 0;
-      setPosition({ left: gutter ? rect.left - BLOCK_GUTTER_WIDTH : Math.max(6, Math.min(rect.left, window.innerWidth - width - 6)), top: gutter || className === "slash-drop" ? rect.top : Math.max(6, Math.min(rect.bottom + 6, window.innerHeight - height - 6)) });
+      const above = rect.top - height - 6;
+      const below = rect.bottom + 6;
+      const fitAbove = below + height > window.innerHeight - 6 && above >= 6;
+      const top = gutter ? rect.top + (rect.height - height) / 2 : className === "slash-drop" ? rect.top
+        : Math.max(6, Math.min(fitAbove ? above : below, window.innerHeight - height - 6));
+      setPosition({ left: gutter ? rect.left - width : Math.max(6, Math.min(rect.left, window.innerWidth - width - 6)), top });
     };
     sync();
     const observer = new ResizeObserver(sync);
@@ -86,8 +91,7 @@ export function SlashEditorTools({ editor }: { editor: Editor }) {
             if (!target) return;
             const pos = target.pos + target.size;
             menu.close();
-            editor.chain().focus().insertContentAt(pos, { type: "paragraph" }).setTextSelection(pos + 1).run();
-            editor.storage.slashCommand?.openAtCaret();
+            openInsert(editor, pos);
           }}><Plus size={20} strokeWidth={1.8} aria-hidden="true"/></button>
         </HandleTip>
         <HandleTip label="드래그하여 이동, 클릭하여 메뉴 열기" disabled={!!drag.dragging || !!menu.target}>
@@ -99,10 +103,10 @@ export function SlashEditorTools({ editor }: { editor: Editor }) {
     {menu.target && menu.anchor && <Floating anchor={menu.anchor} className="slash-menu"><div role="dialog" aria-label="블록 메뉴">
       <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { const pos = menu.target!.pos + menu.target!.size; editor.chain().focus().insertContentAt(pos, { type: "imageCarousel", content: [{ type: "image", attrs: { src: "" } }] }).run(); menu.close(); }}>아래에 이미지 캐러셀 추가</button>
       {editor.isActive("column") && <><small>현재 칸 세로 정렬</small>{([["top", "위"], ["center", "가운데"], ["bottom", "아래"]] as const).map(([verticalAlign, label]) => <button type="button" key={verticalAlign} aria-pressed={editor.isActive("column", { verticalAlign })} onMouseDown={e => e.preventDefault()} onClick={() => { editor.chain().focus().updateAttributes("column", { verticalAlign }).run(); menu.close(); }}>{label}</button>)}<hr /></>}
-      <small>블록 전환</small>
+      {menu.items.map(item => <button type="button" key={item.id} onMouseDown={e => e.preventDefault()} onClick={() => { void item.run({ editor, target: menu.target! }); menu.close(); }}>{slashLabel(item.id, item.title)}{item.id === "duplicate" && <kbd>⌘D / Ctrl+D</kbd>}</button>)}
+      <hr /><small>블록 전환</small>
       {types.items.map(type => <button type="button" key={type.id} onMouseDown={e => e.preventDefault()} onClick={() => { types.convert(type, menu.target!.pos); menu.close(); }}>{slashLabel(type.id, type.title)}</button>)}
-      <hr />
-      {menu.items.map(item => <button type="button" key={item.id} onMouseDown={e => e.preventDefault()} onClick={() => { void item.run({ editor, target: menu.target! }); menu.close(); }}>{slashLabel(item.id, item.title)}</button>)}
+      <small>블록 이동 · Alt + Shift + ↑ / ↓</small>
     </div></Floating>}
     {bubble.open && bubble.anchor && !link.open && <Floating anchor={bubble.anchor} className="slash-bubble"><div role="toolbar" aria-label="텍스트 서식">{bubble.items.map(item => <button type="button" key={item.id} aria-pressed={item.isActive(editor)} onMouseDown={e => e.preventDefault()} onClick={() => item.run(editor)}>{slashLabel(item.id, item.label)}</button>)}{([["left", "왼쪽"], ["center", "가운데"], ["right", "오른쪽"]] as const).map(([textAlign, label]) => <button type="button" key={textAlign} aria-label={`${label} 정렬`} aria-pressed={editor.isActive("paragraph", { textAlign }) || editor.isActive("heading", { textAlign })} onMouseDown={event => event.preventDefault()} onClick={() => editor.chain().focus().updateAttributes("paragraph", { textAlign }).updateAttributes("heading", { textAlign }).run()}>{label}</button>)}</div></Floating>}
     {link.open && link.anchor && <Floating anchor={link.anchor} className="slash-link-form"><form onSubmit={e => { e.preventDefault(); if (/^(https?:\/\/|\/|#|mailto:)/i.test(link.href.trim())) { link.confirm(); editor.view.dom.dispatchEvent(new Event(linkFormatEvent)); } }}><label>링크 주소<input autoFocus type="text" value={link.href} onChange={e => link.setHref(e.target.value)} placeholder="https://" /></label><button type="submit">적용</button><button type="button" onClick={link.remove}>링크 해제</button><button type="button" onClick={link.close}>닫기</button></form></Floating>}

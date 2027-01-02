@@ -1,7 +1,11 @@
 "use client";
 
-export const imageFileAccept = "image/jpeg,image/png,image/webp,image/avif,image/bmp,image/heic,image/heif,image/gif,.heic,.heif";
+const heicTypes = ["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence", "image/x-heic", "image/x-heif"];
+export const imageFileAccept = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/bmp", ...heicTypes, "image/gif", ".heic", ".heif"].join(",");
 
+const maxEdge = 2_560;
+const webpQuality = 0.86;
+const targetMB = 4.75;
 const maxSourceBytes = 20 * 1024 * 1024;
 const maxUploadBytes = 5 * 1024 * 1024;
 
@@ -30,47 +34,110 @@ export function imageUploadStatus(progress?: ImageUploadProgress) {
   };
 }
 
-function uploadErrorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error && error.message) return error.message;
-  if (error && typeof error === "object" && "message" in error && typeof error.message === "string") return error.message;
-  return fallback;
-}
-
-async function nativeHeicFallback(file: File) {
-  if (typeof createImageBitmap !== "function") throw new Error("이 브라우저는 HEIC 원본을 직접 읽을 수 없습니다.");
-  const bitmap = await createImageBitmap(file);
+async function loadImage(blob: Blob) {
+  const url = URL.createObjectURL(blob);
   try {
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("이미지 변환용 캔버스를 만들지 못했습니다.");
-    context.drawImage(bitmap, 0, 0);
-    const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
-    if (!jpeg) throw new Error("HEIC 이미지를 JPEG로 바꾸지 못했습니다.");
-    return jpeg;
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("이미지를 읽지 못했습니다. 원본 파일을 확인해 주세요."));
+      image.src = url;
+    });
+    return image;
   } finally {
-    bitmap.close();
+    URL.revokeObjectURL(url);
   }
 }
 
-/**
- * iPhone's recent HEIC variants exceed the older libheif build bundled with
- * heic2any. Prefer the browser's decoder where it exists, then defer loading
- * the current libheif decoder until a HEIC file is actually selected.
- */
-async function decodeHeic(file: File) {
-  try {
-    return await nativeHeicFallback(file);
-  } catch (nativeError) {
+/** Only download libheif if the browser can't decode the HEIC bytes. */
+async function decodeImage(file: File) {
+  if (typeof createImageBitmap === "function") {
     try {
-      const { heicTo } = await import("heic-to");
-      return await heicTo({ blob: file, type: "image/jpeg", quality: 0.92 });
-    } catch (decoderError) {
-      const nativeMessage = uploadErrorMessage(nativeError, "브라우저 기본 디코더를 사용할 수 없습니다.");
-      const decoderMessage = uploadErrorMessage(decoderError, "지원하지 않는 HEIC 형식입니다.");
-      throw new Error(`HEIC 이미지를 읽지 못했습니다: ${decoderMessage} (${nativeMessage})`);
+      return await createImageBitmap(file);
+    } catch {
+      // Most browsers can create bitmaps from pixels, but not from HEIC bytes.
     }
+  }
+  if (!isHeic(file)) return loadImage(file);
+
+  let heicTo: typeof import("heic-to/csp").heicTo;
+  try {
+    ({ heicTo } = await import("heic-to/csp"));
+  } catch (cause) {
+    throw new Error("HEIC/HEIF 변환기를 불러오지 못했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.", { cause });
+  }
+  try {
+    if (typeof createImageBitmap === "function") {
+      try {
+        return await heicTo({ blob: file, type: "bitmap" });
+      } catch (error) {
+        // heic-to reports libheif failures as strings. Only retry when the
+        // browser itself failed to turn the decoded pixels into a bitmap.
+        if (!(error instanceof Error)) throw error;
+      }
+    }
+    // Older browsers may lack createImageBitmap or its ImageData overload.
+    const png = await heicTo({ blob: file, type: "image/png" });
+    if (!png.size || png.type !== "image/png") throw new Error("Invalid PNG output");
+    return await loadImage(png);
+  } catch (cause) {
+    throw new Error("HEIC/HEIF 이미지를 읽지 못했습니다. 원본을 확인하거나 JPEG 또는 PNG로 저장한 뒤 다시 시도해 주세요.", { cause });
+  }
+}
+
+// Browsers may silently encode PNG when asked for a format they don't support.
+async function isWebp(blob: Blob | null) {
+  if (!blob || blob.type !== "image/webp" || blob.size < 12) return false;
+  const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  return String.fromCharCode(...header.subarray(0, 4)) === "RIFF" && String.fromCharCode(...header.subarray(8)) === "WEBP";
+}
+
+async function encodeWebp(context: CanvasRenderingContext2D, tryNative: boolean) {
+  const { canvas } = context;
+  const qualities = [webpQuality, 0.75, 0.6];
+  if (tryNative) {
+    for (const quality of qualities) {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality)).catch(() => null);
+      if (!blob || !(await isWebp(blob))) break;
+      if (blob.size <= maxUploadBytes) return blob;
+    }
+  }
+
+  // Import only the encoder; its own relative WASM URLs are bundled by Next.
+  try {
+    const { default: encode } = await import("@jsquash/webp/encode.js");
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    for (const quality of qualities) {
+      const bytes = await encode(pixels, { quality: Math.round(quality * 100) });
+      const blob = new Blob([bytes], { type: "image/webp" });
+      if (!(await isWebp(blob))) throw new Error("Invalid WebP output");
+      if (blob.size <= maxUploadBytes) return blob;
+    }
+  } catch (cause) {
+    throw new Error("WebP 변환에 실패했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.", { cause });
+  }
+  throw new Error("변환한 이미지가 5MB를 초과합니다. 더 작은 이미지를 선택해 주세요.");
+}
+
+/** Resize before encoding, avoiding both a full-size canvas and a lossy JPEG round trip. */
+async function convertOnCanvas(file: File, reportProgress: (progress: number) => void) {
+  const canvas = document.createElement("canvas");
+  try {
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("이미지 변환용 캔버스를 만들지 못했습니다.");
+    const image = await decodeImage(file);
+    try {
+      const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    } finally {
+      if ("close" in image) image.close();
+    }
+    reportProgress(60);
+    return await encodeWebp(context, isHeic(file));
+  } finally {
+    canvas.width = canvas.height = 0;
   }
 }
 
@@ -84,7 +151,7 @@ function fileName(file: File, nextExtension: string) {
 }
 
 function isHeic(file: File) {
-  return ["image/heic", "image/heif"].includes(file.type.toLowerCase()) || ["heic", "heif"].includes(extension(file));
+  return heicTypes.includes(file.type.split(";", 1)[0].trim().toLowerCase()) || ["heic", "heif"].includes(extension(file));
 }
 
 function isGif(file: File) {
@@ -112,51 +179,39 @@ export async function prepareImageForUpload(file: File, onProgress?: (progress: 
     return file;
   }
 
-  let source = file;
   let lastProgress = -1;
   const reportProgress = (progress: number) => {
     // Image encoders can report dozens of ticks. Limiting UI updates to 5% steps
     // keeps the surrounding editor responsive while still communicating progress.
     const nextProgress = Math.min(100, Math.max(0, Math.round(progress / 5) * 5));
-    if (nextProgress === lastProgress) return;
+    if (nextProgress <= lastProgress) return;
     lastProgress = nextProgress;
     onProgress?.({ stage: "converting", progress: nextProgress });
   };
   reportProgress(0);
-  if (isHeic(source)) {
+  // Keep the worker path for other formats. If its WebP encoder fails, retry
+  // from the original pixels with libwebp rather than relabeling a PNG as WebP.
+  let converted: Blob | null = null;
+  if (!isHeic(file)) {
     try {
-      const jpeg = await decodeHeic(source);
-      source = new File([jpeg], fileName(source, "jpg"), { type: "image/jpeg", lastModified: source.lastModified });
-      reportProgress(30);
-    } catch (error) {
-      throw new Error(uploadErrorMessage(error, "HEIC 이미지를 읽지 못했습니다."));
+      const { default: imageCompression } = await import("browser-image-compression");
+      converted = await imageCompression(file, {
+        fileType: "image/webp",
+        initialQuality: webpQuality,
+        maxSizeMB: targetMB,
+        maxWidthOrHeight: maxEdge,
+        onProgress: (progress) => reportProgress(progress * 0.9),
+        useWebWorker: true,
+      });
+    } catch {
+      // The browser may lack worker or WebP encoding support.
     }
   }
-
-  let imageCompression: typeof import("browser-image-compression").default;
-  try {
-    ({ default: imageCompression } = await import("browser-image-compression"));
-  } catch (error) {
-    throw new Error(`WebP 변환기를 불러오지 못했습니다: ${uploadErrorMessage(error, "잠시 후 다시 시도해 주세요.")}`);
+  if (!converted || converted.size > maxUploadBytes || !(await isWebp(converted))) {
+    converted = await convertOnCanvas(file, reportProgress);
   }
-  const progressStart = isHeic(file) ? 30 : 0;
-  let converted: File;
-  try {
-    converted = await imageCompression(source, {
-      fileType: "image/webp",
-      initialQuality: 0.86,
-      maxSizeMB: 4.75,
-      maxWidthOrHeight: 2_560,
-      onProgress: (progress) => reportProgress(progressStart + progress * ((100 - progressStart) / 100)),
-      useWebWorker: true,
-    });
-  } catch (error) {
-    throw new Error(`WebP 변환에 실패했습니다: ${uploadErrorMessage(error, "잠시 후 다시 시도해 주세요.")}`);
-  }
-  if (converted.type !== "image/webp") throw new Error("이 브라우저에서는 WebP 변환을 지원하지 않습니다.");
-  const webp = new File([converted], fileName(source, "webp"), { type: "image/webp", lastModified: source.lastModified });
-  if (webp.size > maxUploadBytes) throw new Error("변환한 이미지가 5MB를 초과합니다. 더 작은 이미지를 선택해 주세요.");
-  return webp;
+  reportProgress(100);
+  return new File([converted], fileName(file, "webp"), { type: converted.type, lastModified: file.lastModified });
 }
 
 export async function uploadImage(file: File, onProgress?: (progress: ImageUploadProgress) => void) {

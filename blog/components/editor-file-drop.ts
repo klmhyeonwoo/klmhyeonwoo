@@ -1,3 +1,4 @@
+import { attachVideo, isVideoFile } from "./prepare-video";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
@@ -65,7 +66,8 @@ export const EditorFileDrop = Extension.create({
         if (view.isDestroyed || !uploads.getState(view.state)?.find(undefined, undefined, spec => spec.id === id).length) return;
         const controller = new AbortController();
         controllers.add(controller);
-        const image = isUploadableImage(file);
+        const video = isVideoFile(file);
+        const image = !video && isUploadableImage(file);
         image ? setImageStatus({ stage: "converting", progress: 0 }) : setFileStatus();
         actions.replaceChildren();
         const cancel = document.createElement("button");
@@ -74,9 +76,16 @@ export const EditorFileDrop = Extension.create({
         actions.append(cancel);
         try {
           const extension = attachmentExtension(file.name, file.type);
-          if (!image && !extension) throw new Error("지원 형식: 이미지, MP4, WebM, MOV, PDF, TXT, CSV, ZIP");
+          if (!video && !image && !extension) throw new Error("지원 형식: 이미지, MP4, WebM, MOV, PDF, TXT, CSV, ZIP");
           let src = "";
-          if (image) {
+          let block;
+          if (video) {
+            title.textContent = "동영상 첨부 방식을 선택해 주세요";
+            detail.textContent = "원본 동영상 또는 GIF";
+            progressTrack.hidden = true;
+            block = await attachVideo(file, controller.signal, setFileStatus);
+            if (!block) { remove(); return; }
+          } else if (image) {
             const uploaded = await uploadImage(file, setImageStatus);
             src = mediaUrl(uploaded.url);
           } else {
@@ -94,8 +103,8 @@ export const EditorFileDrop = Extension.create({
           if (view.isDestroyed || controller.signal.aborted) return;
           const placeholder = uploads.getState(view.state)?.find(undefined, undefined, spec => spec.id === id)[0];
           if (!placeholder) return;
-          const type = image ? "image" : /^(mp4|webm|mov)$/.test(extension ?? "") ? "video" : "file";
-          const node = view.state.schema.nodes[type].create({ src, alt: file.name, name: file.name, mime: file.type, size: file.size, status: "ready" });
+          const type = block?.type ?? (image ? "image" : "file");
+          const node = view.state.schema.nodes[type].create(block?.attrs ?? { src, alt: file.name, name: file.name, mime: file.type, size: file.size, status: "ready" });
           view.dispatch(view.state.tr.insert(placeholder.from, node).setMeta(uploads, { remove: id }));
         } catch (error) {
           if (controller.signal.aborted || view.isDestroyed) return;
@@ -114,8 +123,8 @@ export const EditorFileDrop = Extension.create({
       };
       return run;
     }
-    function queueUploads(view: EditorView, files: File[], event: Pick<DragEvent, "clientX" | "clientY">) {
-      const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? view.state.selection.from;
+    function queueUploads(view: EditorView, files: File[], event?: Pick<DragEvent, "clientX" | "clientY">) {
+      const pos = (event && view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos) ?? view.state.selection.from;
       const resolved = view.state.doc.resolve(pos);
       const position = resolved.depth ? resolved.after(1) : pos;
       const pending = files.map((file) => addUpload(view, file, position));
@@ -151,7 +160,7 @@ export const EditorFileDrop = Extension.create({
         // files in the capture phase guarantees HEIC files reach this uploader
         // instead of being discarded by an earlier editor extension.
         const allowFileDrop = (event: DragEvent) => {
-          if (event.dataTransfer?.files.length) event.preventDefault();
+          if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
         };
         const captureFileDrop = (event: DragEvent) => {
           const files = Array.from(event.dataTransfer?.files ?? []);
@@ -160,10 +169,20 @@ export const EditorFileDrop = Extension.create({
           event.stopImmediatePropagation();
           queueUploads(view, files, event);
         };
+        const captureFilePaste = (event: ClipboardEvent) => {
+          const files = Array.from(event.clipboardData?.files ?? []);
+          if (!files.length || !files.some(f => isVideoFile(f) || isUploadableImage(f))) return;
+          if ((event.target as Element)?.closest?.("input,textarea,select")) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          queueUploads(view, files);
+        };
+        view.dom.addEventListener("paste", captureFilePaste, true);
         view.dom.addEventListener("dragover", allowFileDrop, true);
         view.dom.addEventListener("drop", captureFileDrop, true);
         return {
           destroy: () => {
+            view.dom.removeEventListener("paste", captureFilePaste, true);
             view.dom.removeEventListener("dragover", allowFileDrop, true);
             view.dom.removeEventListener("drop", captureFileDrop, true);
             controllers.forEach((controller) => controller.abort());

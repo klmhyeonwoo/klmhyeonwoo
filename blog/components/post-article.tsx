@@ -23,7 +23,7 @@ import { remarkPostImages } from "@/lib/remark-post-images";
 import { PostCarousel } from "@/components/post-carousel";
 import { PostImage } from "@/components/post-image";
 import { PostColumn, PostColumns } from "@/components/post-columns";
-import { getTableOfContents, rehypeHeadingIds } from "@/lib/table-of-contents";
+import { rehypeHeadingIds, type TableOfContentsItem } from "@/lib/table-of-contents";
 import { absoluteUrl } from "@/lib/site-url";
 import { convertBlocks, markdownFor } from "@/lib/slash-content";
 import { canonicalPostId, seoDescription } from "@/lib/seo";
@@ -44,7 +44,7 @@ type ArticleFrontmatter = { title: string; date: string; description?: string; p
 type CompiledArticle = {
   content: React.ReactElement;
   frontmatter: ArticleFrontmatter;
-  tableOfContents: ReturnType<typeof getTableOfContents>;
+  tableOfContents: TableOfContentsItem[];
 };
 
 // This cache lives only in one server instance, never in a shared HTTP cache.
@@ -60,7 +60,7 @@ function ArticlePre({ children, ...props }: { children?: ReactNode }) {
 }
 
 async function compileArticle(source: string, isPrivate = false): Promise<CompiledArticle> {
-  const tableOfContents = getTableOfContents(source);
+  const tableOfContents: TableOfContentsItem[] = [];
   const { content, frontmatter } = await compileMDX<ArticleFrontmatter>({ components: { pre: ArticlePre, Diagram: PostDiagram, Callout: PostCallout, Bookmark: PostBookmark, Gallery: PostGallery, PostCarousel, PostImage, img: PostImage, Columns: PostColumns, Column: PostColumn, ...(isPrivate ? { code: PrivatePostCode } : {}) }, source, options: { mdxOptions: { remarkPlugins: [remarkGfm, remarkPostImages], rehypePlugins: isPrivate ? [rehypeHeadingIds(tableOfContents)] : [[rehypeShiki, shikiOptions], rehypeHeadingIds(tableOfContents)] }, parseFrontmatter: true } });
   return { content, frontmatter, tableOfContents };
 }

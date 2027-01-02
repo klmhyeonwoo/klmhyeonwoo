@@ -2,7 +2,8 @@
 
 import { File as FileNode, Video, Embed, Mermaid } from "@slash-editor/core";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
-import { useEffect, useState } from "react";
+import { attachVideo, isVideoFile } from "./prepare-video";
+import { useEffect, useRef, useState } from "react";
 import { mediaUrl } from "@/lib/editor-media";
 import { PostDiagram } from "./post-diagram";
 
@@ -14,6 +15,8 @@ function MediaView({ node, editor, getPos, updateAttributes }: NodeViewProps) {
   const [mode, setMode] = useState(node.attrs.mode ?? "bookmark");
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
   const label = kind === "video" ? "동영상" : kind === "file" ? "파일" : "임베드";
   useEffect(() => {
     if (kind !== "embed" || !src || node.attrs.mode !== "bookmark" || node.attrs.title) return;
@@ -28,18 +31,36 @@ function MediaView({ node, editor, getPos, updateAttributes }: NodeViewProps) {
   }, [kind, src, node.attrs.mode, node.attrs.title, editor, getPos, updateAttributes]);
   const upload = async (file?: File) => {
     if (!file) return;
+    const controller = new AbortController();
+    active.current?.abort(); active.current = controller;
     setUploading(true); setError("");
     try {
+      if (kind === "video" || isVideoFile(file)) {
+        const block = await attachVideo(file, controller.signal, () => {});
+        if (!block || editor.isDestroyed || controller.signal.aborted) return;
+        const pos = getPos();
+        if (typeof pos !== "number") return;
+        const current = editor.state.doc.nodeAt(pos);
+        if (!current || current.type.name !== kind || current.attrs.src !== node.attrs.src) return;
+        if (kind === block.type) {
+          updateAttributes(block.attrs);
+          setUrl(block.attrs.src); setEditing(false);
+        } else {
+          const replacement = editor.schema.nodes[block.type].create({ ...block.attrs, id: current.attrs.id });
+          editor.view.dispatch(editor.state.tr.replaceWith(pos, pos + current.nodeSize, replacement));
+        }
+        return;
+      }
       const form = new FormData(); form.append("file", file);
-      const response = await fetch("/api/attachments", { method: "POST", body: form });
+      const response = await fetch("/api/attachments", { method: "POST", body: form, signal: controller.signal });
       const data = await response.json();
       if (!response.ok || !mediaUrl(data.url)) throw new Error(data.error || "업로드하지 못했습니다.");
       const pos = getPos();
       if (editor.isDestroyed || typeof pos !== "number" || editor.state.doc.nodeAt(pos)?.type.name !== kind) return;
       updateAttributes({ src: data.url, name: file.name, mime: file.type, size: file.size, status: "ready" });
       setUrl(data.url); setEditing(false);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "업로드하지 못했습니다."); }
-    finally { setUploading(false); }
+    } catch (reason) { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "업로드하지 못했습니다."); }
+    finally { if (active.current === controller && !controller.signal.aborted) setUploading(false); }
   };
   return <NodeViewWrapper className="slash-media" contentEditable={false}>
     {src && !editing && <>
@@ -56,10 +77,10 @@ function MediaView({ node, editor, getPos, updateAttributes }: NodeViewProps) {
       {kind === "embed" && <label>표시 방식<select value={mode} onChange={e => setMode(e.target.value)}><option value="bookmark">링크 카드</option><option value="iframe">임베드</option></select></label>}
       <button type="submit" disabled={uploading}>적용</button>
       {src && <button type="button" onClick={() => setEditing(false)}>취소</button>}
-      {kind !== "embed" && <label>파일 업로드<input type="file" disabled={uploading} accept={kind === "video" ? ".mp4,.webm,.mov" : ".pdf,.txt,.csv,.zip"} onChange={e => { void upload(e.target.files?.[0]); e.target.value = ""; }}/><small>5MB 이하 · GitHub에 공개 파일로 저장됩니다.</small></label>}
+      {kind !== "embed" && <label>파일 업로드<input type="file" disabled={uploading} accept={kind === "video" ? ".mp4,.webm,.mov" : ".pdf,.txt,.csv,.zip,.mp4,.webm,.mov"} onChange={e => { void upload(e.target.files?.[0]); e.target.value = ""; }}/><small>{kind === "video" ? "원본 동영상 또는 GIF로 첨부 · " : "5MB 이하 · "}GitHub에 공개 파일로 저장됩니다.</small></label>}
       {kind === "embed" && <small>대상 사이트에서 외부 임베드를 허용해야 표시됩니다.</small>}
     </form>}
-    {uploading && <p role="status">업로드 중…</p>}{error && <p role="alert">{error}</p>}
+    {uploading && <p role="status">첨부 준비 중…</p>}{error && <p role="alert">{error}</p>}
   </NodeViewWrapper>;
 }
 

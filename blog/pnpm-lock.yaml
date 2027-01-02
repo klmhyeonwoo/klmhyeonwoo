@@ -23,6 +23,9 @@ dependencies:
   '@fluentui-emoji/react':
     specifier: ^2.2.0
     version: 2.2.0(react@19.3.1)
+  '@jsquash/webp':
+    specifier: 1.5.0
+    version: 1.5.0
   '@karrotmarket/react-monochrome-icon':
     specifier: ^1.30.0
     version: 1.30.0(@types/react@19.3.0)(react@19.3.1)
@@ -86,6 +89,9 @@ dependencies:
   emoji-picker-react:
     specifier: ^5.0.0
     version: 5.0.0(react@19.3.1)
+  gifenc:
+    specifier: 1.0.3
+    version: 1.0.3
   gray-matter:
     specifier: ^4.0.3
     version: 4.0.3
@@ -1411,6 +1417,12 @@ packages:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  /@jsquash/webp@1.5.0:
+    resolution: {integrity: sha512-KggLoj2MnRSfIqTeKe1EmbljTX2vuV7mh79k89PCL1pyqiDULcPM1L47twxXt0hkb68F70bXiL31MxsuoZtKFw==}
+    dependencies:
+      wasm-feature-detect: 1.10.1
+    dev: false
 
   /@karrotmarket/react-monochrome-icon@1.30.0(@types/react@19.3.0)(react@19.3.1):
     resolution: {integrity: sha512-71wsJQi6NpOiP05eDi/Nea9qi4HQBQEdl6kyQ71SKAQCvlMULlRIwqtlv7Yl0wyfBUBuMiQ8PVRCoYyjYrHv+Q==}
@@ -4509,6 +4521,10 @@ packages:
       resolve-pkg-maps: 1.0.0
     dev: true
 
+  /gifenc@1.0.3:
+    resolution: {integrity: sha512-xdr6AdrfGBcfzncONUOlXMBuc5wJDtOueE3c5rdG0oNgtINLD+f2iFZltrBRZYzACRbKr+mSVU/x98zv2u3jmw==}
+    dev: false
+
   /glob-parent@5.1.2:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
@@ -7333,6 +7349,10 @@ packages:
     dependencies:
       xml-name-validator: 5.0.0
     dev: true
+
+  /wasm-feature-detect@1.10.1:
+    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
+    dev: false
 
   /webidl-conversions@8.0.1:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}

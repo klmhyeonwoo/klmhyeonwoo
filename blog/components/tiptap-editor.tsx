@@ -4,6 +4,7 @@ import { Select } from "@base-ui/react/select";
 import { ChevronDown, Check } from "lucide-react";
 import { CodePreview } from "./code-preview";
 import { Extension, InputRule } from "@tiptap/core";
+import { QuickBlocks, WritingKeys } from "./writing-blocks";
 import { EditorFileDrop } from "./editor-file-drop";
 import { ImageCarousel } from "./image-carousel";
 import { imageFileAccept, imageUploadStatus, uploadImage as uploadOptimizedImage, type ImageUploadProgress } from "@/lib/client-image-upload";
@@ -639,9 +640,9 @@ function TiptapSurface({ initial, mentions, onChange }: { initial: JsonNode; men
     } },
     placeholder: { text: { paragraph: "내용을 입력하거나 '/'로 블록을 추가하세요", heading1: "제목 1", heading2: "제목 2", heading3: "제목 3", callout: "강조할 내용을 입력하세요", listItem: "목록", taskItem: "할 일" } },
     slash: {},
-    extend: [EditorFileDrop, LegacyCalloutMetadata, TypographicShortcuts, ImageBlock.configure({ inline: false, allowBase64: false }), ImageCarousel, BookmarkNode, LinkMentionNode],
+    extend: [WritingKeys, EditorFileDrop, LegacyCalloutMetadata, TypographicShortcuts, ImageBlock.configure({ inline: false, allowBase64: false }), ImageCarousel, BookmarkNode, LinkMentionNode],
   }).map(extension => {
-    if (extension.name === "slashCommand") return extension.configure({ items: slashItemsWithHeadingFour.map(item => ({ ...item, title: slashLabel(item.id, item.title), aliases: [...(item.aliases ?? []), item.title], ...(item.id === "image" ? { run: ({ editor, range }: Parameters<typeof item.run>[0]) => { editor.chain().focus().deleteRange(range).setImage({ src: "" }).run(); } } : {}) })) });
+    if (extension.name === "slashCommand") return extension.configure({ items: slashItemsWithHeadingFour.map(item => ({ ...item, title: slashLabel(item.id, item.title), aliases: [...(item.aliases ?? []), item.title, ...(item.id === "video" ? ["gif", "영상", "움짤", "mp4", "비디오"] : [])], ...(item.id === "image" ? { run: ({ editor, range }: Parameters<typeof item.run>[0]) => { editor.chain().focus().deleteRange(range).setImage({ src: "" }).run(); } } : {}) })) });
     return nativeMediaNodes.find(node => node.name === extension.name) ?? extension;
   }), []);
   const onChangeRef = useRef(onChange);
@@ -655,7 +656,7 @@ function TiptapSurface({ initial, mentions, onChange }: { initial: JsonNode; men
     onUpdate: ({ editor }) => onChangeRef.current(editor.getJSON() as JsonNode),
   });
 
-  return <section className="tiptap-editor-shell" data-editor="slash-editor"><EditorContext.Provider value={{ editor }}><EditorContent editor={editor} />{editor && <><SlashEditorTools editor={editor} /><NovelEditorChrome /><LinkPasteTools editor={editor} /></>}</EditorContext.Provider></section>;
+  return <section className="tiptap-editor-shell" data-editor="slash-editor"><EditorContext.Provider value={{ editor }}>{editor && <QuickBlocks editor={editor} />}<EditorContent editor={editor} />{editor && <><SlashEditorTools editor={editor} /><NovelEditorChrome /><LinkPasteTools editor={editor} /></>}</EditorContext.Provider></section>;
 }
 
 export default function TiptapBlogEditor({ initialBlocks, mentions, onChange }: Props) {

@@ -20,11 +20,14 @@ const { emoji } = await import('@slash-editor/core/emoji');
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, filename);
+require.extensions['.tsx'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename);
+const { BookmarkNode, LinkMentionNode } = require('../components/slash-link-blocks.tsx');
+const { ImageCarousel } = require('../components/image-carousel.tsx');
 const { markdownFor, convertBlocks } = require('../lib/slash-content.ts');
 const { compileMDX } = await import('next-mdx-remote/rsc');
 const remarkGfm = (await import('remark-gfm')).default;
 const expected = { paragraph: 'paragraph', 'heading-1': 'heading', 'heading-2': 'heading', 'heading-3': 'heading', 'bullet-list': 'bulletList', 'ordered-list': 'orderedList', 'task-list': 'taskList', blockquote: 'blockquote', callout: 'callout', toggle: 'details', 'code-block': 'codeBlock', 'toggle-heading-1': 'details', 'toggle-heading-2': 'details', 'toggle-heading-3': 'details', mermaid: 'mermaid', 'horizontal-rule': 'horizontalRule', image: 'image', file: 'file', video: 'video', embed: 'embed', table: 'table', columns: 'columns' };
-const editor = new Editor({ element: document.body.appendChild(document.createElement('div')), extensions: createBlockKit({ emoji: emoji(), mention: { items: () => [] } }), content: '<p>/</p>' });
+const editor = new Editor({ element: document.body.appendChild(document.createElement('div')), extensions: createBlockKit({ headingLevels: [1,2,3,4], extend: [BookmarkNode, LinkMentionNode, ImageCarousel], emoji: emoji(), mention: { items: () => [] } }), content: '<p>/</p>' });
 assert.equal(filterSlashItems(defaultSlashItems, '', editor).length, 23);
 for (const item of defaultSlashItems) {
   editor.commands.setContent('<p>/</p>');

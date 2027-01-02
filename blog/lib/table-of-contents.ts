@@ -1,83 +1,79 @@
 export type TableOfContentsItem = {
   id: string;
-  level: 2 | 3;
+  level: 1 | 2 | 3;
   title: string;
 };
 
-function headingTitle(value: string, decode = false) {
-  const text = value
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]*>/g, "");
-  return (decode ? displayHeadingTitle(text) : text)
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/[~*_]/g, "")
-    .trim();
-}
+type HeadingNode = {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HeadingNode[];
+  position?: { start: { column: number; offset: number }; end: { offset: number } };
+};
 
-// The editor escapes MDX-sensitive characters in text, but not inside code spans.
-// Decode one layer so literal text such as "&amp;" stays literal in the TOC.
-function displayHeadingTitle(value: string) {
-  return value.split(/(`+[^`]*`+)/g).map((part) => {
-    if (part.startsWith("`")) return part;
-    return part.replace(/&#123;|&#125;|&amp;|&lt;|&gt;/g, (entity) => ({
-      "&#123;": "{", "&#125;": "}", "&amp;": "&", "&lt;": "<", "&gt;": ">",
-    })[entity] ?? entity);
-  }).join("");
+function headingText(node: HeadingNode): string {
+  if (node.type === "text") return node.value ?? "";
+  if (node.tagName === "br") return " ";
+  return node.children?.map(headingText).join("") ?? "";
 }
 
 function headingId(title: string) {
-  const normalized = title
-    .toLocaleLowerCase()
-    .replace(/[^a-z0-9가-힣\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-
-  return normalized || "section";
+  return title.toLowerCase().replace(/[^a-z0-9가-힣\s-]/g, "").trim().replace(/\s+/g, "-") || "section";
 }
 
-export function getTableOfContents(markdown: string): TableOfContentsItem[] {
-  const counts = new Map<string, number>();
-  const items: TableOfContentsItem[] = [];
-  let inCodeFence = false;
-
-  for (const line of markdown.replace(/^---[\s\S]*?---\s*/, "").split("\n")) {
-    if (/^\s*```/.test(line)) {
-      inCodeFence = !inCodeFence;
-      continue;
-    }
-    if (inCodeFence) continue;
-
-    const match = /^(#{2,3})\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
-    if (!match) continue;
-
-    const title = headingTitle(match[2]);
-    if (!title) continue;
-    const baseId = headingId(title);
-    const count = (counts.get(baseId) ?? 0) + 1;
-    counts.set(baseId, count);
-    items.push({ id: count === 1 ? baseId : `${baseId}-${count}`, level: match[1].length as 2 | 3, title: headingTitle(match[2], true) });
-  }
-
-  return items;
+// Old links used the original Markdown (including entities), not the rendered text.
+function legacyId(node: HeadingNode, source: string) {
+  const position = node.position;
+  if (!position || position.start.column !== 1) return;
+  const raw = source.slice(position.start.offset, position.end.offset);
+  const match = /^(#{2,3})\s+(.+?)(?:\s+#+)?\s*$/.exec(raw);
+  const title = match?.[2]
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]*>/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/[~*_]/g, "")
+    .trim();
+  return title ? headingId(title) : undefined;
 }
 
+// Collect and label the same nodes. A second Markdown scan can drift from MDX
+// on fenced code, nested headings, setext headings, or empty lines.
 export function rehypeHeadingIds(items: TableOfContentsItem[]) {
-  return () => {
-    let index = 0;
-
-    return (tree: unknown) => {
-      const visit = (node: unknown) => {
-        if (!node || typeof node !== "object") return;
-        const element = node as { type?: string; tagName?: string; properties?: Record<string, unknown>; children?: unknown[] };
-        if (element.type === "element" && (element.tagName === "h2" || element.tagName === "h3")) {
-          const item = items[index];
-          if (item) element.properties = { ...element.properties, id: item.id };
-          index += 1;
-        }
-        element.children?.forEach(visit);
-      };
-
-      visit(tree);
+  return () => (tree: unknown, file: unknown) => {
+    const source = String(file);
+    const headings: { node: HeadingNode; item: TableOfContentsItem; legacy?: string }[] = [];
+    const visit = (node: HeadingNode) => {
+      const tag = node.tagName;
+      if (node.type === "element" && (tag === "h1" || tag === "h2" || tag === "h3")) {
+        const title = headingText(node).trim();
+        if (!title) return;
+        const level = tag === "h1" ? 1 : tag === "h2" ? 2 : 3;
+        headings.push({ node, item: { id: "", level, title }, legacy: legacyId(node, source) });
+        return;
+      }
+      node.children?.forEach(visit);
     };
+    visit(tree as HeadingNode);
+
+    // Reserve previous H2/H3 fragments before adding H1s, regardless of order.
+    // Track full IDs too: a literal "제목-2" can collide with a duplicate "제목".
+    const used = new Set<string>();
+    const counts = new Map<string, number>();
+    for (const { node, item, legacy } of [...headings].sort((a, b) => Number(!!b.legacy) - Number(!!a.legacy))) {
+      const base = legacy ?? headingId(item.title.normalize("NFC"));
+      let count = counts.get(base) ?? 0;
+      let id: string;
+      do {
+        count += 1;
+        id = count === 1 ? base : `${base}-${count}`;
+      } while (used.has(id));
+      counts.set(base, count);
+      used.add(id);
+      node.properties = { ...node.properties, id };
+      item.id = id;
+    }
+    items.push(...headings.map(({ item }) => item));
   };
 }

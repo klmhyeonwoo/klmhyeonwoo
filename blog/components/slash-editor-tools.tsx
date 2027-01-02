@@ -69,7 +69,30 @@ export function SlashEditorTools({ editor }: { editor: Editor }) {
   const mention = useMention(editor);
   const emojiListRef = useActiveItemScroll(emoji.activeItem?.name);
   const mentionListRef = useActiveItemScroll(mention.activeItem?.id);
-  const listRef = useActiveItemScroll(slash.activeItem?.id);
+  const listRef = useRef<HTMLDivElement>(null);
+  const hoveredIndex = useRef<number | null>(null);
+
+  // Our rows have individual wrappers, not the grouped DOM expected by
+  // useActiveItemScroll. Only keyboard navigation should move this scroller.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const scroller = list?.parentElement;
+    const fromPointer = hoveredIndex.current === slash.activeIndex;
+    hoveredIndex.current = null;
+    if (!list || !scroller || fromPointer) return;
+    if (slash.activeIndex <= 0) {
+      scroller.scrollTop = 0;
+      return;
+    }
+    const row = list.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!row) return;
+    const bounds = scroller.getBoundingClientRect();
+    const item = row.getBoundingClientRect();
+    const top = bounds.top + scroller.clientTop + 6;
+    const bottom = bounds.top + scroller.clientTop + scroller.clientHeight - 6;
+    if (item.top < top) scroller.scrollTop += item.top - top;
+    else if (item.bottom > bottom) scroller.scrollTop += item.bottom - bottom;
+  }, [slash.open, slash.activeIndex, slash.query]);
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -92,7 +115,11 @@ export function SlashEditorTools({ editor }: { editor: Editor }) {
         const Icon = icons[item.icon ?? ""] ?? SquareDashed;
         return <div key={item.id} role="presentation">
           {(index === 0 || slash.items[index - 1].group !== item.group) && <div className="slash-group-label">{groupLabels[item.group] ?? item.group}</div>}
-          <button type="button" role="option" title={item.description} aria-selected={slash.activeIndex === index} data-value={item.id} onMouseDown={event => event.preventDefault()} onMouseEnter={() => slash.setActiveIndex(index)} onClick={() => slash.select(index)}><Icon aria-hidden="true" size={16}/><span>{slashLabel(item.id, item.title)}</span>{item.shortcut && <kbd>{item.shortcut}</kbd>}</button>
+          <button type="button" role="option" title={item.description} aria-selected={slash.activeIndex === index} data-value={item.id} onMouseDown={event => event.preventDefault()} onMouseMove={() => {
+            if (index === slash.activeIndex) return;
+            hoveredIndex.current = index;
+            slash.setActiveIndex(index);
+          }} onClick={() => slash.select(index)}><Icon aria-hidden="true" size={16}/><span>{slashLabel(item.id, item.title)}</span>{item.shortcut && <kbd>{item.shortcut}</kbd>}</button>
         </div>;
       })}
     </div></Floating>}

@@ -135,7 +135,7 @@ export async function PostArticle({ id, source }: { id: string; source: string }
       <div className="article-content-layout">{tableOfContents.length > 0 && <ArticleTableOfContents items={tableOfContents} />}<PostContent postId={data.private === true ? undefined : id}>{content}</PostContent></div>
       <ArticleReadingProgress title={frontmatter.title} />
       <PostAdminActions id={id} title={frontmatter.title} />
-      <CommentSection />
+      {data.private !== true && <CommentSection key={id} postId={id} />}
     </article></main></>
   );
 }

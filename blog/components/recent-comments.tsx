@@ -1,4 +1,4 @@
-import { getRecentComments } from "@/lib/recent-comments";
+import { readerComments } from "./comment-store";
 import type { PostMeta } from "@/lib/posts";
 import { PrefetchLink } from "@/components/prefetch-link";
 
@@ -13,12 +13,15 @@ export function RecentCommentsFallback() {
 }
 
 export async function RecentComments({ posts }: { posts: PostMeta[] }) {
-  const comments = await getRecentComments();
-  const postForComment = (value: string) => {
-    const id = value.match(/(?:^|\/)posts?\/([^/?#]+)/)?.[1];
-    const post = id ? posts.find((item) => item.id === id) : undefined;
-    return { href: id ? `/posts/${id}` : "/", title: post?.title ?? value };
-  };
-
-  return <aside className="recent-comments" aria-labelledby="recent-comments-title"><header><h2 id="recent-comments-title">최신 댓글</h2></header>{comments.length === 0 ? <p className="recent-comments-empty">아직 댓글이 없습니다.</p> : <ul>{comments.map((comment) => { const post = postForComment(comment.postTitle); return <li key={comment.href}><PrefetchLink href={post.href}><div className="recent-comment-author">{comment.avatar ? <img src={comment.avatar} alt="" /> : <span>{comment.author.slice(0, 1)}</span>}<strong>{comment.author}</strong></div><p className="recent-comment-body">{comment.body}</p><small>{post.title}</small></PrefetchLink></li>; })}</ul>}</aside>;
+  const result = await readerComments(null).catch(() => null);
+  const titles = new Map(posts.map(post => [post.id, post.title]));
+  const comments = result?.comments.filter(c => titles.has(c.postId)).slice(0, 4) ?? [];
+  return <aside className="recent-comments" aria-labelledby="recent-comments-title">
+    <header><h2 id="recent-comments-title">최신 댓글</h2></header>
+    {comments.length === 0 ? <p className="recent-comments-empty">{result ? '아직 댓글이 없습니다.' : '댓글을 불러오지 못했어요.'}</p> :
+      <ul>{comments.map(c => <li key={c.id}><PrefetchLink href={`/posts/${c.postId}#comments`}>
+        <div className="recent-comment-author"><span>익</span><strong>익명</strong></div>
+        <p className="recent-comment-body">{c.body.slice(0, 150)}</p><small>{titles.get(c.postId)}</small>
+      </PrefetchLink></li>)}</ul>}
+  </aside>;
 }

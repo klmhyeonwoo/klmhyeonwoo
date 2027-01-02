@@ -632,7 +632,7 @@
         {
           "type": "heading",
           "attrs": {
-            "id": "rg_rzH6n3Ca_",
+            "id": "3Y7eA6VO-ZP9",
             "textAlign": "left",
             "level": 1
           },
@@ -646,20 +646,30 @@
         {
           "type": "paragraph",
           "attrs": {
-            "id": "S3Fw8huE_Ap9",
+            "id": "rg_rzH6n3Ca_",
             "textAlign": "left"
           },
           "content": [
             {
               "type": "text",
-              "marks": [
-                {
-                  "type": "italic"
-                }
-              ],
-              "text": "동영상 첨부 예정"
+              "text": "설계한대로 정상 동작하는 것을 확인할 수 있다."
             }
           ]
+        },
+        {
+          "type": "image",
+          "attrs": {
+            "id": "t37jifyFy-tt",
+            "src": "https://raw.githubusercontent.com/klmhyeonwoo/klmhyeonwoo/blog-content/blog/public/uploads/1798864169073-a95aa3f0.gif",
+            "alt": "녹음 2026-12-03 170017.gif",
+            "title": null,
+            "width": 425,
+            "height": null,
+            "cropAspect": "original",
+            "cropX": 50,
+            "cropY": 50,
+            "cropZoom": 1
+          }
         },
         {
           "type": "paragraph",

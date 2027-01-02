@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   // Social platforms cache OG images aggressively. Tie the image URL to the
   // last published revision so an edited title or description gets a fresh
   // share preview without weakening the image route's own caching.
-  const image = `${canonical}/opengraph-image?v=${encodeURIComponent(modifiedTime ?? title)}`;
+  const image = `${canonical}/opengraph-image?v=sheep1-${encodeURIComponent(modifiedTime ?? title)}`;
   const keywords = [post?.category, post?.series].filter((value): value is string => Boolean(value));
 
   return {

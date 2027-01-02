@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: "프로필",
   description: "wavy studio를 운영하는 현우의 프로필과 기록입니다.",
   alternates: { canonical: "/profile" },
-  openGraph: { title: "프로필", description: "wavy studio를 운영하는 현우의 프로필과 기록입니다.", url: "/profile", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wavy studio 프로필" }] },
+  openGraph: { title: "프로필", description: "wavy studio를 운영하는 현우의 프로필과 기록입니다.", url: "/profile", images: [{ url: "/opengraph-image?v=sheep1", width: 1200, height: 630, alt: "wavy studio 프로필" }] },
 };
 
 // Profile edits explicitly revalidate this page. Do not compile its MDX for

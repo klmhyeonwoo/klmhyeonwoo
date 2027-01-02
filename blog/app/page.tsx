@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   title: { absolute: "wavy studio | 현우의 개발과 일상 기록" },
   description: siteDescription,
   alternates: { canonical: "/", types: feedTypes },
-  openGraph: { title: "wavy studio", description: siteDescription, url: "/", type: "website", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wavy studio" }] },
-  twitter: { card: "summary_large_image", title: "wavy studio", description: siteDescription, images: ["/opengraph-image"] },
+  openGraph: { title: "wavy studio", description: siteDescription, url: "/", type: "website", images: [{ url: "/opengraph-image?v=sheep1", width: 1200, height: 630, alt: "wavy studio" }] },
+  twitter: { card: "summary_large_image", title: "wavy studio", description: siteDescription, images: ["/opengraph-image?v=sheep1"] },
 };
 
 // The post index is already deployment-scoped. Do not wrap it in a second,

@@ -42,13 +42,13 @@ export const metadata: Metadata = {
     siteName: "wavy studio",
     title: "wavy studio",
     description: siteDescription,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wavy studio" }],
+    images: [{ url: "/opengraph-image?v=sheep1", width: 1200, height: 630, alt: "wavy studio" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "wavy studio",
     description: siteDescription,
-    images: ["/opengraph-image"],
+    images: ["/opengraph-image?v=sheep1"],
   },
   category: "technology",
 };

@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const { series, items, description, canonical } = await collection(id);
   const title = series.name;
-  const image = { url: `${canonical}/opengraph-image`, width: 1200, height: 630, alt: title };
+  const image = { url: `${canonical}/opengraph-image?v=sheep1`, width: 1200, height: 630, alt: title };
   return {
     title,
     description,

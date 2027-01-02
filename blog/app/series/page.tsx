@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "아티클 시리즈",
   description: "주제별로 이어지는 wavy studio의 아티클 컬렉션입니다.",
   alternates: { canonical: "/series" },
-  openGraph: { title: "아티클 시리즈", description: "주제별로 이어지는 wavy studio의 아티클 컬렉션입니다.", url: "/series", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "wavy studio 아티클 시리즈" }] },
+  openGraph: { title: "아티클 시리즈", description: "주제별로 이어지는 wavy studio의 아티클 컬렉션입니다.", url: "/series", images: [{ url: "/opengraph-image?v=sheep1", width: 1200, height: 630, alt: "wavy studio 아티클 시리즈" }] },
 };
 
 export const revalidate = false;

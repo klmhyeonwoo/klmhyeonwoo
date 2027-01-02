@@ -4,7 +4,7 @@ import { Select } from "@base-ui/react/select";
 import { ChevronDown, Check } from "lucide-react";
 import { CodePreview } from "./code-preview";
 import { Extension, InputRule } from "@tiptap/core";
-import { QuickBlocks, WritingKeys } from "./writing-blocks";
+import { WritingKeys } from "./writing-blocks";
 import { EditorFileDrop } from "./editor-file-drop";
 import { ImageCarousel } from "./image-carousel";
 import { imageFileAccept, imageUploadStatus, uploadImage as uploadOptimizedImage, type ImageUploadProgress } from "@/lib/client-image-upload";
@@ -656,7 +656,7 @@ function TiptapSurface({ initial, mentions, onChange }: { initial: JsonNode; men
     onUpdate: ({ editor }) => onChangeRef.current(editor.getJSON() as JsonNode),
   });
 
-  return <section className="tiptap-editor-shell" data-editor="slash-editor"><EditorContext.Provider value={{ editor }}>{editor && <QuickBlocks editor={editor} />}<EditorContent editor={editor} />{editor && <><SlashEditorTools editor={editor} /><NovelEditorChrome /><LinkPasteTools editor={editor} /></>}</EditorContext.Provider></section>;
+  return <section className="tiptap-editor-shell" data-editor="slash-editor"><EditorContext.Provider value={{ editor }}><EditorContent editor={editor} />{editor && <><SlashEditorTools editor={editor} /><NovelEditorChrome /><LinkPasteTools editor={editor} /></>}</EditorContext.Provider></section>;
 }
 
 export default function TiptapBlogEditor({ initialBlocks, mentions, onChange }: Props) {
